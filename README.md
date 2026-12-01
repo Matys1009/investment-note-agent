@@ -4,6 +4,31 @@
 
 > 当前是单用户原型，没有登录鉴权。请勿直接暴露到公网；发布源码与上线服务是两件事。
 
+## 界面预览
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/home.jpg" width="260" alt="首页">
+      <br><sub>首页 · 从一句话开始记录</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/notes.jpg" width="260" alt="笔记库">
+      <br><sub>笔记库 · 搜索、筛选与语音/文字录入</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/assistant-skills.jpg" width="260" alt="投资助手与投资技能">
+      <br><sub>投资助手 · 一键切换投资技能</sub>
+    </td>
+    <td align="center" width="50%">
+      <img src="docs/screenshots/assistant-answer.jpg" width="260" alt="问答与执行过程">
+      <br><sub>问答与执行过程 · 召回笔记并给出结论</sub>
+    </td>
+  </tr>
+</table>
+
 ## 功能
 
 - **投资笔记**：文本/语音录入、Markdown 编辑、标签、搜索、版本历史与数据快照。
