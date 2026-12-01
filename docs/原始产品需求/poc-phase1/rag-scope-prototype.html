@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>投资助手｜检索范围原型</title>
+  <style>
+    * { box-sizing: border-box; }
+    :root {
+      --red: #dc3b36;
+      --red-soft: #fff1f0;
+      --text: #242424;
+      --muted: #8b8b8b;
+      --line: #ededed;
+      --panel: #f7f7f7;
+    }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      background: #202020;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+
+    .phone {
+      position: relative;
+      width: min(390px, 100vw);
+      height: min(844px, 100vh);
+      overflow: hidden;
+      background: #f5f6f8;
+      border-radius: 24px;
+      box-shadow: 0 24px 70px rgba(0,0,0,.35);
+    }
+    .status {
+      height: 28px;
+      padding: 9px 18px 0;
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 600;
+      background: #fff;
+    }
+    .header {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 16px;
+      background: #fff;
+      border-bottom: 1px solid var(--line);
+    }
+    .avatar {
+      width: 34px;
+      height: 34px;
+      display: grid;
+      place-items: center;
+      border-radius: 50%;
+      background: #f5d8c9;
+      font-size: 20px;
+    }
+    .identity { flex: 1; }
+    .identity strong { display: block; font-size: 15px; }
+    .identity span { font-size: 11px; color: var(--muted); }
+    .icon-btn {
+      border: 0;
+      background: transparent;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .chat {
+      height: calc(100% - 28px - 58px - 126px);
+      padding: 18px 14px;
+      overflow: auto;
+    }
+    .bubble {
+      width: fit-content;
+      max-width: 88%;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      background: #fff;
+      font-size: 14px;
+      line-height: 1.55;
+      box-shadow: 0 2px 10px rgba(0,0,0,.03);
+    }
+    .bubble.user {
+      margin-left: auto;
+      background: #292929;
+      color: #fff;
+    }
+    .reference {
+      margin-top: 9px;
+      padding-top: 9px;
+      border-top: 1px solid var(--line);
+      color: #777;
+      font-size: 12px;
+    }
+    .composer {
+      position: absolute;
+      inset: auto 0 0;
+      min-height: 126px;
+      padding: 10px 12px 14px;
+      background: #fff;
+      border-top: 1px solid var(--line);
+    }
+    .context-row {
+      display: flex;
+      gap: 7px;
+      min-height: 28px;
+      overflow-x: auto;
+      padding-bottom: 7px;
+      scrollbar-width: none;
+    }
+    .context-row::-webkit-scrollbar { display: none; }
+    .chip {
+      flex: 0 0 auto;
+      border: 1px solid #e6e6e6;
+      border-radius: 8px;
+      padding: 5px 9px;
+      background: #fafafa;
+      color: #666;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .chip.active {
+      border-color: #f0b2af;
+      background: var(--red-soft);
+      color: var(--red);
+    }
+    .input-box {
+      display: flex;
+      align-items: flex-end;
+      gap: 8px;
+      min-height: 54px;
+      padding: 10px;
+      border: 1px solid #e8e8e8;
+      border-radius: 14px;
+      background: #fafafa;
+    }
+    .input-box textarea {
+      flex: 1;
+      height: 36px;
+      resize: none;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      font: inherit;
+    }
+    .send {
+      width: 34px;
+      height: 34px;
+      border: 0;
+      border-radius: 50%;
+      background: #222;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    .mask {
+      position: absolute;
+      inset: 0;
+      display: none;
+      background: rgba(0,0,0,.42);
+      z-index: 5;
+    }
+    .mask.show { display: block; }
+    .sheet {
+      position: absolute;
+      z-index: 6;
+      inset: auto 0 0;
+      height: 72%;
+      display: flex;
+      flex-direction: column;
+      transform: translateY(102%);
+      transition: transform .22s ease;
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+    }
+    .sheet.show { transform: translateY(0); }
+    .sheet-head {
+      height: 58px;
+      display: grid;
+      grid-template-columns: 40px 1fr 40px;
+      align-items: center;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--line);
+    }
+    .sheet-head h2 {
+      margin: 0;
+      text-align: center;
+      font-size: 16px;
+    }
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      margin: 12px;
+      padding: 4px;
+      border-radius: 10px;
+      background: #f4f4f4;
+    }
+    .tab {
+      padding: 9px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .tab.active {
+      background: #fff;
+      color: var(--red);
+      box-shadow: 0 2px 8px rgba(0,0,0,.08);
+    }
+    .mode-tip {
+      margin: 0 16px 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+    .sheet-body {
+      flex: 1;
+      overflow: auto;
+      padding: 0 14px 14px;
+    }
+    .search {
+      width: 100%;
+      margin-bottom: 9px;
+      padding: 11px 12px;
+      border: 0;
+      border-radius: 10px;
+      outline: none;
+      background: #f5f5f5;
+    }
+    .note {
+      display: grid;
+      grid-template-columns: 34px 1fr 22px;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 3px;
+      border-bottom: 1px solid var(--line);
+      cursor: pointer;
+    }
+    .note-type {
+      width: 32px;
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      color: #555;
+    }
+    .note-title {
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+      font-size: 14px;
+    }
+    .note-meta {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+    .check {
+      width: 18px;
+      height: 18px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #bbb;
+      border-radius: 50%;
+      color: transparent;
+      font-size: 11px;
+    }
+    .note.selected .check {
+      border-color: var(--red);
+      background: var(--red);
+      color: #fff;
+    }
+    .condition {
+      padding: 15px 2px;
+      border-bottom: 1px solid var(--line);
+    }
+    .condition label {
+      display: block;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .condition input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #e5e5e5;
+      border-radius: 9px;
+      outline: none;
+    }
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .option {
+      padding: 8px 12px;
+      border: 1px solid #e5e5e5;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .option.active {
+      border-color: #f0aaa7;
+      background: var(--red-soft);
+      color: var(--red);
+    }
+    .sheet-foot {
+      padding: 12px 14px 20px;
+      border-top: 1px solid var(--line);
+      background: #fff;
+    }
+    .summary {
+      margin-bottom: 10px;
+      color: #777;
+      font-size: 12px;
+    }
+    .confirm {
+      width: 100%;
+      padding: 12px;
+      border: 0;
+      border-radius: 10px;
+      background: #222;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <main class="phone">
+    <div class="status"><span>9:41</span><span>5G　●●●</span></div>
+    <header class="header">
+      <button class="icon-btn">☰</button>
+      <div class="avatar">👩🏻</div>
+      <div class="identity"><strong>投资助手</strong><span>投资问答 · 知识库检索</span></div>
+      <button class="icon-btn">↗</button>
+      <button class="icon-btn">×</button>
+    </header>
+
+    <section class="chat">
+      <div class="bubble">Hi，我是您的投资助手。您可以直接提问，也可以限定本次回答的检索范围。</div>
+      <div class="bubble user">帮我整理一下新能源行业的核心风险。</div>
+      <div class="bubble">
+        新能源行业当前主要需要关注产能过剩、价格竞争、技术路线变化和海外贸易政策等风险。
+        <div class="reference">参考：新能源行业年度策略、光伏产业链供需复盘 [1][2]</div>
+      </div>
+    </section>
+
+    <footer class="composer">
+      <div class="context-row" id="contextRow">
+        <button class="chip active" id="scopeChip">⌕ 检索范围：指定 1 篇</button>
+        <button class="chip">♢ 投资技能</button>
+      </div>
+      <div class="input-box">
+        <textarea placeholder="有问题尽管问投资助手"></textarea>
+        <button class="icon-btn">＋</button>
+        <button class="icon-btn">♩</button>
+        <button class="send">➤</button>
+      </div>
+    </footer>
+
+    <div class="mask" id="mask"></div>
+    <section class="sheet" id="sheet">
+      <div class="sheet-head">
+        <button class="icon-btn" id="backBtn">‹</button>
+        <h2>设置检索范围</h2>
+        <button class="icon-btn" id="closeBtn">×</button>
+      </div>
+
+      <div class="tabs">
+        <button class="tab active" data-mode="notes">指定笔记</button>
+        <button class="tab" data-mode="filters">条件筛选</button>
+      </div>
+
+      <p class="mode-tip" id="modeTip">仅从你明确选择的笔记中检索，适合针对特定材料提问。</p>
+
+      <div class="sheet-body">
+        <div id="notesPanel">
+          <input class="search" id="noteSearch" placeholder="搜索笔记" />
+          <div id="noteList"></div>
+        </div>
+
+        <div id="filtersPanel" class="hidden">
+          <div class="condition">
+            <label>相似标题</label>
+            <input id="titleFilter" placeholder="例如：新能源行业策略" />
+          </div>
+          <div class="condition">
+            <label>创建时间</label>
+            <div class="options" data-group="time">
+              <button class="option active">不限</button>
+              <button class="option">近 7 天</button>
+              <button class="option">近 30 天</button>
+              <button class="option">近一年</button>
+            </div>
+          </div>
+          <div class="condition">
+            <label>笔记标签（可多选）</label>
+            <div class="options" data-group="tags">
+              <button class="option">新能源</button>
+              <button class="option">半导体</button>
+              <button class="option">消费</button>
+              <button class="option">宏观</button>
+              <button class="option">公司研究</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-foot">
+        <div class="summary" id="summary">已选择 1 篇笔记</div>
+        <button class="confirm" id="confirmBtn">确认检索范围</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const notes = [
+      { id: 1, icon: "文", title: "新能源行业年度策略：供需、价格与风险", meta: "导入资料 · 2026-05-18", selected: false },
+      { id: 2, icon: "链", title: "光伏产业链供需复盘：价格拐点何时出现", meta: "导入资料 · 2026-05-12", selected: false },
+      { id: 3, icon: "录", title: "关于宁德时代护城河的投资想法", meta: "语音笔记 · 2026-05-08", selected: true },
+      { id: 4, icon: "文", title: "储能行业商业模式及盈利能力分析", meta: "导入资料 · 2026-04-26", selected: false },
+      { id: 5, icon: "录", title: "新能源汽车价格战的几点判断", meta: "语音笔记 · 2026-04-19", selected: false }
+    ];
+
+    let mode = "notes";
+    const sheet = document.querySelector("#sheet");
+    const mask = document.querySelector("#mask");
+    const scopeChip = document.querySelector("#scopeChip");
+    const notesPanel = document.querySelector("#notesPanel");
+    const filtersPanel = document.querySelector("#filtersPanel");
+    const noteList = document.querySelector("#noteList");
+    const summary = document.querySelector("#summary");
+    const modeTip = document.querySelector("#modeTip");
+
+    function renderNotes(query = "") {
+      const visible = notes.filter(note => note.title.includes(query));
+      noteList.innerHTML = visible.map(note => `
+        <div class="note ${note.selected ? "selected" : ""}" data-id="${note.id}">
+          <div class="note-type">${note.icon}</div>
+          <div>
+            <div class="note-title">${note.title}</div>
+            <div class="note-meta">${note.meta}</div>
+          </div>
+          <div class="check">✓</div>
+        </div>
+      `).join("");
+
+      noteList.querySelectorAll(".note").forEach(item => {
+        item.addEventListener("click", () => {
+          const note = notes.find(n => n.id === Number(item.dataset.id));
+          note.selected = !note.selected;
+          renderNotes(document.querySelector("#noteSearch").value);
+          updateSummary();
+        });
+      });
+    }
+
+    function selectedOptions(group) {
+      return [...document.querySelectorAll(`[data-group="${group}"] .option.active`)]
+        .map(item => item.textContent.trim());
+    }
+
+    function updateSummary() {
+      if (mode === "notes") {
+        summary.textContent = `已选择 ${notes.filter(n => n.selected).length} 篇笔记`;
+        return;
+      }
+      const title = document.querySelector("#titleFilter").value.trim();
+      const time = selectedOptions("time")[0] || "不限";
+      const tags = selectedOptions("tags");
+      const count = (title ? 1 : 0) + (time !== "不限" ? 1 : 0) + tags.length;
+      summary.textContent = count ? `已设置 ${count} 个筛选条件` : "未设置条件，将检索全部内容";
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.classList.toggle("active", tab.dataset.mode === mode);
+      });
+      notesPanel.classList.toggle("hidden", mode !== "notes");
+      filtersPanel.classList.toggle("hidden", mode !== "filters");
+      modeTip.textContent = mode === "notes"
+        ? "仅从你明确选择的笔记中检索，适合针对特定材料提问。"
+        : "先按标题、时间或标签缩小范围，再进行语义检索。";
+      updateSummary();
+    }
+
+    function openSheet() {
+      mask.classList.add("show");
+      sheet.classList.add("show");
+    }
+
+    function closeSheet() {
+      mask.classList.remove("show");
+      sheet.classList.remove("show");
+    }
+
+    scopeChip.addEventListener("click", openSheet);
+    mask.addEventListener("click", closeSheet);
+    document.querySelector("#closeBtn").addEventListener("click", closeSheet);
+    document.querySelector("#backBtn").addEventListener("click", closeSheet);
+    document.querySelectorAll(".tab").forEach(tab => {
+      tab.addEventListener("click", () => setMode(tab.dataset.mode));
+    });
+    document.querySelector("#noteSearch").addEventListener("input", event => renderNotes(event.target.value));
+    document.querySelector("#titleFilter").addEventListener("input", updateSummary);
+
+    document.querySelectorAll('[data-group="time"] .option').forEach(option => {
+      option.addEventListener("click", () => {
+        document.querySelectorAll('[data-group="time"] .option').forEach(item => item.classList.remove("active"));
+        option.classList.add("active");
+        updateSummary();
+      });
+    });
+    document.querySelectorAll('[data-group="tags"] .option').forEach(option => {
+      option.addEventListener("click", () => {
+        option.classList.toggle("active");
+        updateSummary();
+      });
+    });
+
+    document.querySelector("#confirmBtn").addEventListener("click", () => {
+      if (mode === "notes") {
+        const count = notes.filter(n => n.selected).length;
+        scopeChip.textContent = count ? `⌕ 检索范围：指定 ${count} 篇` : "⌕ 检索范围：全部内容";
+      } else {
+        const title = document.querySelector("#titleFilter").value.trim();
+        const time = selectedOptions("time")[0] || "不限";
+        const tags = selectedOptions("tags");
+        const labels = [];
+        if (title) labels.push(`标题：${title}`);
+        if (time !== "不限") labels.push(time);
+        labels.push(...tags);
+        scopeChip.textContent = labels.length
+          ? `⌕ 条件筛选：${labels.slice(0, 2).join("、")}${labels.length > 2 ? "…" : ""}`
+          : "⌕ 检索范围：全部内容";
+      }
+      scopeChip.classList.toggle("active", !scopeChip.textContent.includes("全部内容"));
+      closeSheet();
+    });
+
+    renderNotes();
+    updateSummary();
+    setTimeout(openSheet, 350);
+  </script>
+</body>
+</html>

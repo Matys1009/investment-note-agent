@@ -1,0 +1,17 @@
+*.node filter=lfs diff=lfs merge=lfs -text
+
+# Internal, deployment or private material excluded from source exports.
+memory-summarization-request.json export-ignore
+docs/GITHUB_RELEASE.md export-ignore
+docs/dependency-audit.json export-ignore
+docs/share/** export-ignore
+ci.yaml export-ignore
+variables export-ignore
+sonar-project.properties export-ignore
+Dockerfile export-ignore
+.dockerignore export-ignore
+docker-compose.local.yml export-ignore
+deployments/** export-ignore
+scripts/local-https/** export-ignore
+scripts/package-github.py export-ignore
+scripts/push-acr-images.sh export-ignore

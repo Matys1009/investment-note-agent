@@ -1,0 +1,1652 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#f7f7f8">
+  <title>投资助手笔记｜一期前端样式复刻</title>
+  <style>
+    :root {
+      --black: #000;
+      --white: #fff;
+      --red: #e60012;
+      --red-dark: #b8000e;
+      --gray: #888;
+      --light-gray: #f2f2f2;
+      --browser-bg: #f7f7f8;
+      color: var(--black);
+      color-scheme: light;
+      background: var(--browser-bg);
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      min-height: 100%;
+      margin: 0;
+      background: var(--browser-bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input { font: inherit; }
+    button, a { -webkit-tap-highlight-color: transparent; }
+    button { cursor: pointer; }
+    .hidden { display: none !important; }
+
+    .icon {
+      width: 24px;
+      height: 24px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .landing-page {
+      min-height: 100dvh;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .landing-page::before {
+      content: "";
+      pointer-events: none;
+      background: radial-gradient(circle at 50% 40%, rgba(230,0,18,.06) 0%, transparent 50%);
+      position: absolute;
+      inset: 0;
+    }
+
+    .landing-eyebrow {
+      align-self: flex-start;
+      margin-top: clamp(28px, 8vh, 64px);
+      color: var(--red);
+      letter-spacing: .12em;
+      font-size: 11px;
+      font-weight: 700;
+      z-index: 1;
+    }
+
+    .landing-center {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      z-index: 1;
+    }
+
+    .landing-avatar, .avatar, .assistant-avatar {
+      object-fit: cover;
+      background: #fff7ef;
+      border-radius: 50%;
+    }
+
+    .landing-avatar {
+      width: 92px;
+      height: 92px;
+      margin: 0 auto 18px;
+      border: 3px solid var(--red);
+      box-shadow: 0 18px 42px rgba(213,41,41,.2);
+    }
+
+    .landing-title {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      margin: 0;
+      font-size: clamp(48px, 17vw, 72px);
+      font-weight: 900;
+      line-height: .92;
+      letter-spacing: -.04em;
+    }
+
+    .landing-title span:last-child { color: var(--red); }
+
+    .landing-desc {
+      margin-top: 28px;
+      color: var(--gray);
+      font-size: 15px;
+      line-height: 1.8;
+      letter-spacing: .02em;
+    }
+
+    .enter-button {
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: clamp(36px, 10vh, 80px);
+      padding: 18px 42px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--red);
+      color: var(--white);
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      transition: transform .2s, background .2s;
+    }
+
+    .enter-button:hover { background: var(--red-dark); transform: translateY(-2px); }
+
+    .notes-page {
+      min-height: 100dvh;
+      max-width: 430px;
+      margin: 0 auto;
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+
+    .notes-header {
+      z-index: 10;
+      position: sticky;
+      top: 0;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      background: rgba(255,255,255,.94);
+      border-bottom: 1px solid rgba(0,0,0,.06);
+      backdrop-filter: blur(8px);
+    }
+
+    .icon-button {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--black);
+      display: grid;
+      place-items: center;
+    }
+
+    .search-bar {
+      height: 40px;
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 14px;
+      border: 0;
+      border-radius: 999px;
+      background: var(--light-gray);
+      color: var(--gray);
+      text-align: left;
+    }
+
+    .search-bar .icon { width: 16px; height: 16px; }
+    .search-placeholder { font-size: 14px; }
+
+    .stats-strip {
+      display: flex;
+      gap: 12px;
+      padding: 18px 16px;
+    }
+
+    .stat-card {
+      min-width: 0;
+      flex: 1;
+      padding: 18px 0;
+      border: 0;
+      border-radius: 16px;
+      background: var(--white);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,.05);
+      transition: box-shadow .2s, transform .2s, background .2s;
+    }
+
+    .stat-card.active {
+      background: #fff5f5;
+      box-shadow: 0 8px 24px rgba(224,0,18,.12);
+    }
+
+    .stat-card:active { transform: scale(.98); }
+    .stat-number { color: var(--red); font-size: 28px; font-weight: 900; line-height: 1; }
+    .stat-label { margin-top: 6px; color: var(--gray); font-size: 11px; letter-spacing: .02em; }
+
+    .notes-list-section { flex: 1; padding: 0 16px 24px; }
+
+    .list-title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+
+    .list-title { margin: 0; font-size: 18px; font-weight: 800; }
+    .list-count { color: var(--gray); font-weight: 500; }
+
+    .filter-button {
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--black);
+      display: grid;
+      place-items: center;
+    }
+
+    .filter-button:hover { color: var(--red); }
+    .notes-list { display: flex; flex-direction: column; gap: 12px; }
+
+    .note-card {
+      position: relative;
+      border-radius: 16px;
+      background: var(--white);
+      box-shadow: 0 2px 12px rgba(0,0,0,.06);
+      transition: transform .15s, box-shadow .15s;
+      overflow: hidden;
+    }
+
+    .note-card:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(0,0,0,.1); }
+    .note-card-body { padding: 18px; }
+    .note-title { margin: 0 36px 10px 0; font-size: 17px; font-weight: 800; line-height: 1.35; }
+
+    .note-summary {
+      margin: 0 0 12px;
+      color: var(--gray);
+      font-size: 14px;
+      line-height: 1.55;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .note-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+
+    .tag-pill {
+      padding: 5px 14px;
+      border: 1px solid rgba(230,0,18,.18);
+      border-radius: 20px;
+      background: rgba(230,0,18,.06);
+      color: var(--red);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.4;
+    }
+
+    .note-time { color: var(--gray); font-size: 11px; }
+
+    .note-more {
+      position: absolute;
+      top: 14px;
+      right: 12px;
+      width: 32px;
+      height: 28px;
+      padding: 0;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--gray);
+      display: grid;
+      place-items: center;
+    }
+
+    .bottom-actions {
+      position: fixed;
+      z-index: 20;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 430px;
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      padding: 12px 24px calc(24px + env(safe-area-inset-bottom));
+      border-top: 1px solid rgba(0,0,0,.08);
+      background: rgba(255,255,255,.98);
+      backdrop-filter: blur(8px);
+    }
+
+    .bottom-action {
+      min-width: 62px;
+      padding: 4px 0;
+      border: 0;
+      background: transparent;
+      color: var(--black);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .avatar { width: 40px; height: 40px; border: 2px solid var(--red); box-shadow: 0 8px 18px rgba(213,41,41,.2); }
+
+    .action-ring {
+      width: 72px;
+      height: 72px;
+      margin-top: -32px;
+      border: 4px solid var(--white);
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--black) 0%, var(--black) 45%, var(--red) 100%);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 14px rgba(0,0,0,.18), 0 0 0 1px var(--black);
+    }
+
+    .sheet-overlay {
+      position: fixed;
+      z-index: 100;
+      inset: 0;
+      background: rgba(0,0,0,.34);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .sheet-overlay.entry-overlay-mode {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom));
+      background: transparent;
+      pointer-events: none;
+    }
+
+    .assistant-sheet {
+      position: relative;
+      width: min(100%, 430px);
+      height: min(78dvh, 660px);
+      border-radius: 24px 24px 0 0;
+      background: var(--white);
+      box-shadow: 0 -8px 30px rgba(0,0,0,.18);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: slide-up .28s cubic-bezier(.16,1,.3,1);
+    }
+
+    .assistant-sheet.entry-mode {
+      left: -46px;
+      width: min(calc(100% - 28px), 320px);
+      height: auto;
+      max-height: calc(100dvh - 130px);
+      border: 1px solid #e8e8e8;
+      border-radius: 18px;
+      overflow: visible;
+      pointer-events: auto;
+      box-shadow: 0 12px 34px rgba(0,0,0,.18);
+    }
+    .assistant-sheet.entry-mode::after {
+      content: '';
+      position: absolute;
+      bottom: -8px;
+      left: 38px;
+      width: 15px;
+      height: 15px;
+      border-right: 1px solid #e8e8e8;
+      border-bottom: 1px solid #e8e8e8;
+      background: #fff;
+      transform: rotate(45deg);
+    }
+    .assistant-sheet.entry-mode .assistant-header { display: none; }
+    .assistant-sheet.entry-mode .assistant-body { flex: 0 0 auto; padding: 14px; overflow: visible; }
+    .assistant-sheet.entry-mode #assistantEntryView { position: relative; min-height: 0; }
+    .entry-close {
+      position: absolute; top: -5px; right: -5px; width: 30px; height: 30px; padding: 0; border: 0;
+      border-radius: 50%; background: #f3f3f3; color: #222; display: grid; place-items: center;
+    }
+    .entry-close .icon { width: 18px; height: 18px; }
+    .assistant-sheet.entry-mode .assistant-view-title { margin: 0 0 10px; padding-right: 32px; font-size: 16px; }
+    .assistant-sheet.entry-mode .assistant-view-desc { display: none; }
+    .assistant-sheet.entry-mode .qa-entry-list { gap: 8px; }
+    .assistant-sheet.entry-mode .qa-entry-card { padding: 10px; border-radius: 14px; grid-template-columns: 36px 1fr 12px; gap: 9px; box-shadow: none; }
+    .assistant-sheet.entry-mode .entry-mark { width: 36px; height: 36px; border-radius: 10px; font-size: 13px; }
+    .assistant-sheet.entry-mode .entry-copy strong { margin-bottom: 2px; font-size: 14px; }
+    .assistant-sheet.entry-mode .entry-copy span { font-size: 11px; line-height: 1.35; }
+    .assistant-sheet.entry-mode .entry-arrow { font-size: 18px; }
+
+    @keyframes slide-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+    .assistant-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 16px 8px;
+    }
+
+    .assistant-profile { display: flex; align-items: center; gap: 12px; }
+    .assistant-avatar { width: 44px; height: 44px; border: 2px solid var(--red); box-shadow: 0 10px 24px rgba(213,41,41,.2); }
+    .assistant-titles { display: flex; flex-direction: column; gap: 2px; }
+    .assistant-name { font-size: 18px; font-weight: 800; line-height: 1.2; }
+    .assistant-subtitle { color: var(--gray); font-size: 12px; }
+
+    .assistant-actions { display: flex; gap: 4px; }
+    .assistant-actions .icon-button { width: 40px; height: 40px; border-radius: 50%; }
+    .assistant-actions .icon-button:hover { background: var(--light-gray); }
+
+    .assistant-body {
+      flex: 1;
+      min-height: 0;
+      padding: 8px 20px 20px;
+      overflow-y: auto;
+    }
+
+    .assistant-greeting { margin: 0 0 18px; font-size: 22px; font-weight: 800; line-height: 1.35; }
+    .suggestions { display: flex; flex-direction: column; gap: 12px; }
+
+    .suggestion {
+      width: 100%;
+      padding: 16px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--light-gray);
+      color: var(--black);
+      text-align: left;
+      font-size: 15px;
+      font-weight: 500;
+      line-height: 1.5;
+      transition: transform .15s, box-shadow .15s, background .15s;
+    }
+
+    .suggestion:hover { background: #e8e8e8; transform: translateY(-2px); box-shadow: 0 6px 16px rgba(0,0,0,.08); }
+
+    .assistant-input-bar {
+      padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+      border-radius: 20px 20px 0 0;
+      background: var(--light-gray);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .input-row { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+
+    .assistant-input {
+      min-width: 0;
+      flex: 1;
+      padding: 0;
+      border: 0;
+      outline: 0;
+      background: transparent;
+      color: var(--black);
+      font-size: 16px;
+    }
+
+    .assistant-input::placeholder { color: #999; }
+
+    .send-button {
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #000 0% 60%, var(--red) 100%);
+      color: var(--white);
+      display: grid;
+      place-items: center;
+    }
+
+    .toolbar { display: flex; gap: 10px; }
+
+    .tool-pill {
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid rgba(0,0,0,.08);
+      border-radius: 999px;
+      background: var(--white);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .assistant-back { visibility: hidden; }
+    .assistant-back.visible { visibility: visible; }
+    .assistant-profile { min-width: 0; flex: 1; }
+    .assistant-titles { min-width: 0; }
+    .assistant-name, .assistant-subtitle { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .assistant-view { min-height: 100%; }
+    .assistant-view-title { margin: 8px 0 6px; font-size: 22px; font-weight: 850; }
+    .assistant-view-desc { margin: 0 0 18px; color: var(--gray); font-size: 13px; line-height: 1.6; }
+    .qa-entry-list { display: grid; gap: 12px; }
+    .qa-entry-card {
+      width: 100%; padding: 16px; border: 1px solid #ececec; border-radius: 18px; background: #fff;
+      display: grid; grid-template-columns: 44px 1fr 18px; gap: 12px; align-items: center; text-align: left;
+      box-shadow: 0 4px 16px rgba(0,0,0,.045); transition: transform .16s, border-color .16s;
+    }
+    .qa-entry-card:active { transform: scale(.985); }
+    .qa-entry-card.topic { border-color: rgba(230,0,18,.18); background: #fff9f9; }
+    .entry-mark { width: 44px; height: 44px; border-radius: 14px; background: #f1f1f1; display: grid; place-items: center; font-size: 15px; font-weight: 850; }
+    .qa-entry-card.topic .entry-mark { background: #ffe9eb; color: var(--red); }
+    .entry-copy strong { display: block; margin-bottom: 5px; font-size: 15px; }
+    .entry-copy span { color: var(--gray); font-size: 12px; line-height: 1.5; }
+    .entry-arrow { color: #aaa; font-size: 22px; }
+    .topic-list-head { display: flex; align-items: center; justify-content: space-between; margin: 4px 0 12px; }
+    .topic-list-head span { color: var(--gray); font-size: 12px; }
+    .small-primary { padding: 8px 11px; border: 0; border-radius: 10px; background: #ffe9eb; color: var(--red); font-size: 12px; font-weight: 750; }
+    .topic-list { display: grid; gap: 10px; }
+    .topic-row {
+      width: 100%; padding: 14px; border: 1px solid #ededed; border-radius: 16px; background: #fff;
+      display: grid; grid-template-columns: 42px 1fr 16px; gap: 11px; align-items: center; text-align: left;
+    }
+    .topic-row-mark { width: 42px; height: 42px; border-radius: 13px; background: #fff0f1; color: var(--red); display: grid; place-items: center; font-weight: 850; }
+    .topic-row-copy { min-width: 0; }
+    .topic-row-copy strong { display: block; overflow: hidden; margin-bottom: 6px; font-size: 14px; text-overflow: ellipsis; white-space: nowrap; }
+    .topic-mini-tags { display: flex; gap: 5px; overflow: hidden; }
+    .topic-mini-tag { flex: 0 0 auto; padding: 3px 6px; border-radius: 6px; background: #f3f3f3; color: #777; font-size: 10px; }
+    .topic-form { display: grid; gap: 18px; padding-bottom: 12px; }
+    .form-field { display: grid; gap: 8px; }
+    .form-label-row { display: flex; align-items: center; justify-content: space-between; }
+    .form-label-row label { font-size: 14px; font-weight: 750; }
+    .form-label-row small, .form-help { color: #999; font-size: 11px; }
+    .form-help { margin: 0; line-height: 1.5; }
+    .form-help.error { color: var(--red); }
+    .required { color: var(--red); }
+    .topic-name-input {
+      width: 100%; height: 44px; padding: 0 12px; border: 1px solid #ddd; border-radius: 12px; outline: 0; background: #fff;
+    }
+    .topic-name-input:focus, .tag-combobox:focus-within { border-color: #df8c92; box-shadow: 0 0 0 3px rgba(230,0,18,.07); }
+    .tag-combobox {
+      min-height: 46px; padding: 7px 9px; border: 1px solid #ddd; border-radius: 12px; background: #fff;
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+    }
+    #topicSelectedTags { display: contents; }
+    .topic-selected-tag { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border-radius: 8px; background: #ffecee; color: #b8000e; font-size: 12px; }
+    .topic-selected-tag button { width: 15px; height: 15px; padding: 0; border: 0; background: none; color: #bb6c72; line-height: 1; }
+    .topic-tag-search { min-width: 112px; height: 28px; flex: 1; padding: 0 2px; border: 0; outline: 0; background: transparent; font-size: 13px; }
+    .topic-tag-results { overflow: hidden; border: 1px solid #ececec; border-radius: 12px; background: #fff; box-shadow: 0 10px 24px rgba(0,0,0,.07); }
+    .tag-result { width: 100%; padding: 10px 12px; border: 0; border-bottom: 1px solid #f1f1f1; background: #fff; display: grid; grid-template-columns: 28px 1fr 18px; gap: 9px; align-items: center; text-align: left; }
+    .tag-result:last-child { border-bottom: 0; }
+    .tag-result-icon { width: 28px; height: 28px; border-radius: 8px; background: #f3f3f3; display: grid; place-items: center; color: #777; }
+    .tag-result strong { display: block; font-size: 13px; }
+    .tag-result small { color: #aaa; font-size: 10px; }
+    .tag-result-add { width: 30px; height: 30px; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--red); font-size: 19px; line-height: 1; }
+    .tag-result-add:active { background: #ffecee; }
+    .tag-empty { padding: 14px; color: #999; font-size: 12px; text-align: center; }
+    .create-topic-submit { width: 100%; height: 44px; border: 0; border-radius: 12px; background: var(--red); color: #fff; font-weight: 750; }
+    .create-topic-submit:disabled { background: #ddd; color: #999; cursor: not-allowed; }
+    .topic-mode-note { margin-bottom: 14px; padding: 12px; border: 1px solid #f1dfe1; border-radius: 14px; background: #fff8f8; color: #725558; font-size: 12px; line-height: 1.55; }
+    .topic-mode-note strong { display: block; margin-bottom: 3px; color: #352527; }
+    .topic-chat-feed { display: grid; gap: 14px; }
+    .topic-user-message { max-width: 88%; margin-left: auto; padding: 11px 13px; border-radius: 16px 16px 4px 16px; background: #111; color: #fff; font-size: 13px; line-height: 1.5; }
+    .analysis-progress { padding: 13px; border: 1px solid #e8e8e8; border-radius: 16px; background: #fafafa; }
+    .analysis-progress-head, .role-group-head, .synthesis-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .analysis-progress-head strong, .role-group-head strong, .synthesis-head strong { font-size: 14px; }
+    .analysis-mode { padding: 4px 7px; border-radius: 999px; background: #ffecee; color: #c30010; font-size: 10px; font-weight: 750; }
+    .analysis-mode.done { background: #eaf7f1; color: #14724d; }
+    .analysis-steps { display: grid; gap: 9px; margin-top: 12px; }
+    .analysis-step { display: grid; grid-template-columns: 18px 1fr; gap: 8px; align-items: center; color: #9a9a9a; font-size: 12px; }
+    .analysis-step-icon { width: 18px; height: 18px; border: 1px solid #d9d9d9; border-radius: 50%; display: grid; place-items: center; font-size: 10px; }
+    .analysis-step.active { color: #222; font-weight: 700; }
+    .analysis-step.active .analysis-step-icon { border-color: #e60012; color: #e60012; animation: status-pulse 1s infinite; }
+    .analysis-step.done { color: #4f565f; }
+    .analysis-step.done .analysis-step-icon { border-color: #19845a; background: #19845a; color: #fff; }
+    @keyframes status-pulse { 50% { box-shadow: 0 0 0 4px rgba(230,0,18,.08); } }
+    .related-sources { display: grid; gap: 6px; margin-top: 11px; }
+    .retrieved-notes { width: 100%; padding: 9px 10px; border: 0; border-radius: 10px; background: #fff; display: flex; justify-content: space-between; color: #555; font-size: 11px; }
+    .role-group { display: grid; gap: 9px; }
+    .role-group-head { padding: 0 2px; }
+    .role-count { color: #999; font-size: 11px; }
+    .role-card { border: 1px solid #e8e8e8; border-radius: 14px; overflow: hidden; background: #fff; }
+    .role-card-head { width: 100%; padding: 11px; border: 0; background: #fff; display: grid; grid-template-columns: 34px 1fr auto 12px; gap: 9px; align-items: center; text-align: left; }
+    .role-avatar { width: 34px; height: 34px; border: 1px solid #ececec; border-radius: 11px; display: block; object-fit: cover; object-position: center 27%; }
+    .role-avatar.research { background: #eceaff; color: #6252d8; }
+    .role-avatar.risk { background: #fff0f1; color: #d13745; }
+    .role-avatar.tracking { background: #eaf7f1; color: #147754; }
+    .role-name strong { display: block; font-size: 13px; }
+    .role-name small { display: block; margin-top: 2px; color: #999; font-size: 10px; }
+    .role-status { padding: 4px 7px; border-radius: 999px; background: #f2f2f2; color: #999; font-size: 10px; white-space: nowrap; }
+    .role-status.running { background: #fff3df; color: #a76500; }
+    .role-status.done { background: #eaf7f1; color: #147754; }
+    .role-status.error { background: #fff0f1; color: #d13745; }
+    .role-chevron { color: #aaa; transform: rotate(90deg); transition: transform .2s; }
+    .role-card.collapsed .role-chevron { transform: rotate(0); }
+    .role-card-body { padding: 0 12px 12px 55px; color: #4a4f57; font-size: 11px; line-height: 1.65; }
+    .role-card.collapsed .role-card-body { display: none; }
+    .role-card-body p { margin: 0; }
+    .role-card-body ul { margin: 0; padding-left: 16px; }
+    .streaming-dots::after { content: '…'; display: inline-block; width: 15px; overflow: hidden; vertical-align: bottom; animation: streaming 1.1s steps(4,end) infinite; }
+    @keyframes streaming { from { width: 0; } to { width: 15px; } }
+    .synthesis-card { padding: 14px; border: 1px solid #f0d7da; border-radius: 16px; background: #fff9f9; }
+    .synthesis-status { color: #b8000e; font-size: 10px; }
+    .synthesis-content { margin-top: 10px; color: #34383e; font-size: 12px; line-height: 1.7; }
+    .synthesis-content h4 { margin: 10px 0 3px; font-size: 12px; }
+    .synthesis-content p, .synthesis-content ul { margin: 0; }
+    .synthesis-content ul { padding-left: 17px; }
+    .citation { padding: 0 3px; border: 0; background: transparent; color: #d40012; font-size: inherit; font-weight: 750; }
+    .answer-boundary { margin-top: 10px; padding-top: 9px; border-top: 1px solid #f0dfe1; color: #9b8588; font-size: 10px; }
+    .scope-panel {
+      position: absolute; z-index: 8; inset: 0; display: flex; flex-direction: column; background: #f5f5f6;
+      animation: scope-in .2s ease; overflow: hidden;
+    }
+    @keyframes scope-in { from { transform: translateY(18px); opacity: .5; } to { transform: translateY(0); opacity: 1; } }
+    .scope-head { min-height: 52px; padding: 8px 10px 4px 18px; display: grid; grid-template-columns: 34px 1fr 34px; align-items: center; background: #fff; }
+    .scope-head h2 { margin: 0; font-size: 15px; text-align: center; }
+    .scope-close { width: 32px; height: 32px; padding: 0; border: 0; border-radius: 50%; background: #ededed; color: #777; font-size: 21px; }
+    .scope-tabs { margin: 0 8px 10px; padding: 3px; border-radius: 12px; background: #e9e9ea; display: grid; grid-template-columns: 1fr 1fr; }
+    .scope-tab { height: 38px; border: 0; border-radius: 9px; background: transparent; color: #666; font-size: 13px; font-weight: 650; }
+    .scope-tab.active { background: #fff; color: var(--red); box-shadow: 0 1px 4px rgba(0,0,0,.08); }
+    .scope-content { flex: 1; min-height: 0; overflow-y: auto; padding: 0 8px 16px; }
+    .scope-tip { margin: 0 4px 10px; color: #8e8e93; font-size: 11px; line-height: 1.5; }
+    .scope-search { height: 42px; margin-bottom: 10px; padding: 0 13px; border-radius: 13px; background: #fff; display: flex; align-items: center; gap: 8px; color: #888; }
+    .scope-search input { min-width: 0; flex: 1; border: 0; outline: 0; background: transparent; }
+    .scope-note-list { display: grid; gap: 8px; }
+    .scope-note {
+      width: 100%; min-height: 64px; padding: 10px 12px; border: 1px solid transparent; border-radius: 13px; background: #fff;
+      display: grid; grid-template-columns: 34px 1fr 22px; gap: 10px; align-items: center; text-align: left;
+    }
+    .scope-note.selected { border-color: #f0b4b8; background: #fff9f9; }
+    .scope-note-icon { width: 34px; height: 34px; border-radius: 9px; background: #f3f3f3; display: grid; place-items: center; font-size: 17px; }
+    .scope-note-copy { min-width: 0; }
+    .scope-note-copy strong { display: -webkit-box; overflow: hidden; font-size: 12px; line-height: 1.45; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .scope-note-copy small { display: block; margin-top: 4px; color: #999; font-size: 10px; }
+    .scope-check { width: 20px; height: 20px; border: 1px solid #d2d3d7; border-radius: 50%; display: grid; place-items: center; color: transparent; font-size: 11px; }
+    .scope-note.selected .scope-check { border-color: var(--red); background: var(--red); color: #fff; }
+    .scope-filter-group { margin-bottom: 10px; padding: 15px 13px; border-radius: 14px; background: #fff; }
+    .scope-filter-group h3 { margin: 0 0 12px; font-size: 13px; }
+    .scope-keyword { width: 100%; height: 40px; padding: 0 11px; border: 1px solid #dedee2; border-radius: 10px; outline: 0; background: #f8f8f9; font-size: 12px; }
+    .scope-filter-options { display: flex; flex-wrap: wrap; gap: 8px; }
+    .scope-filter-chip { min-width: 54px; height: 30px; padding: 0 12px; border: 1px solid #dedee2; border-radius: 999px; background: #fafafa; font-size: 12px; }
+    .scope-filter-chip.active { border-color: #ff9aa1; background: #fff0f1; color: var(--red); }
+    .scope-filter-chip.add { min-width: 30px; width: 30px; padding: 0; font-size: 18px; }
+    .scope-foot { padding: 10px 8px calc(9px + env(safe-area-inset-bottom)); border-top: 1px solid #e7e7e8; background: #f5f5f6; }
+    .scope-summary { min-height: 32px; padding: 0 4px 8px; color: #999; font-size: 11px; }
+    .scope-confirm { width: 100%; height: 46px; border: 0; border-radius: 11px; background: #000; color: #fff; font-weight: 750; }
+    .scope-confirm:disabled { background: #c9c9ce; color: #fff; }
+
+    .toast {
+      position: fixed;
+      z-index: 200;
+      left: 50%;
+      bottom: 126px;
+      transform: translateX(-50%);
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.84);
+      color: #fff;
+      font-size: 13px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.18);
+    }
+
+    /* Phase 2: profile drawer, calendar, memory and timeline */
+    .side-scrim { position: fixed; z-index: 90; inset: 0; background: rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .25s; }
+    .side-scrim.open { opacity: 1; pointer-events: auto; }
+    .profile-drawer {
+      --drawer-width: min(82vw, 352px);
+      width: var(--drawer-width); height: 100dvh; padding: calc(24px + env(safe-area-inset-top)) 26px 28px;
+      position: fixed; z-index: 100; top: 0; left: max(0px, calc(50vw - 215px)); overflow-y: auto;
+      background: #fff; box-shadow: 18px 0 42px rgba(0,0,0,.15); transform: translateX(-105%);
+      transition: transform .28s cubic-bezier(.16,1,.3,1);
+    }
+    .profile-drawer.open { transform: translateX(0); }
+    .drawer-profile { width: 100%; min-height: 88px; padding: 8px 0 18px; border: 0; background: none; display: flex; align-items: center; gap: 16px; text-align: left; }
+    .drawer-profile-avatar { width: 54px; height: 54px; flex: 0 0 auto; border-radius: 50%; background: #e7e9ee; color: #aab1bd; display: grid; place-items: center; font-size: 20px; font-weight: 800; }
+    .drawer-profile strong { flex: 1; font-size: 20px; }
+    .drawer-profile b { font-size: 27px; }
+    .drawer-metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin: 22px 0 18px; }
+    .drawer-metric strong { display: block; color: #59616e; font-size: 30px; line-height: 1; }
+    .drawer-metric span { display: block; margin-top: 7px; color: #9299a5; font-size: 12px; white-space: nowrap; }
+    .event-heatmap { display: grid; grid-template-rows: repeat(7,1fr); grid-auto-flow: column; gap: 6px; width: 100%; }
+    .heat-cell { aspect-ratio: 1; padding: 0; border: 0; border-radius: 4px; background: #eef0f3; }
+    .heat-cell.level-1 { background: #eceaff; } .heat-cell.level-2 { background: #cbc5ff; }
+    .heat-cell.level-3 { background: #aaa0ff; } .heat-cell.level-4 { background: #7c6cff; }
+    .heat-months { margin: 8px 0 2px; display: flex; justify-content: space-around; color: #c1c6cf; font-size: 12px; }
+    .drawer-nav { margin-top: 24px; padding-top: 14px; border-top: 1px solid #eceef2; }
+    .drawer-nav-button { width: 100%; min-height: 64px; padding: 0 4px; border: 0; background: none; display: flex; align-items: center; gap: 16px; color: #111318; text-align: left; font-size: 18px; font-weight: 800; }
+    .drawer-nav-button span { flex: 1; }
+    .drawer-handle {
+      width: 14px; height: 86px; padding: 0; position: fixed; z-index: 105; top: 50%;
+      left: max(0px, calc(50vw - 215px)); transform: translate(-2px,-50%); border: 3px solid #ff5a57;
+      border-radius: 999px; background: rgba(255,255,255,.97); color: #ff5a57; font-size: 11px; font-weight: 900;
+      box-shadow: 0 3px 12px rgba(230,0,18,.12); transition: left .28s cubic-bezier(.16,1,.3,1), transform .28s cubic-bezier(.16,1,.3,1);
+    }
+    .drawer-handle::before { content: '›'; } .drawer-handle.open::before { content: '‹'; }
+    .drawer-handle.open { left: calc(max(0px, calc(50vw - 215px)) + min(82vw,352px)); transform: translate(-7px,-50%); }
+
+    .feature-page { min-height: 100dvh; max-width: 430px; margin: 0 auto; padding-bottom: 32px; background: #f5f6fa; }
+    .feature-header { height: 82px; padding: calc(18px + env(safe-area-inset-top)) 18px 10px; display: grid; grid-template-columns: 44px 1fr 44px; align-items: center; }
+    .feature-header h1 { margin: 0; text-align: center; font-size: 22px; }
+    .round-button { width: 40px; height: 40px; padding: 0; border: 0; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: 0 4px 18px rgba(0,0,0,.07); }
+    .feature-content { padding: 0 16px 28px; }
+    .feature-surface { margin-bottom: 16px; padding: 20px; border-radius: 22px; background: #fff; }
+    .feature-surface .drawer-metrics { margin-top: 0; text-align: center; }
+    .feature-surface .drawer-metric strong { color: #111318; }
+    .heat-legend { margin-top: 18px; padding-top: 14px; border-top: 1px solid #eceef2; display: flex; gap: 6px; align-items: center; color: #a7adb7; font-size: 11px; }
+    .legend-cell { width: 15px; height: 15px; border-radius: 4px; background: #eef0f3; }
+    .legend-cell.l1 { background:#cbc5ff; } .legend-cell.l2 { background:#aaa0ff; } .legend-cell.l3 { background:#7c6cff; }
+    .calendar-top { display: flex; align-items: center; justify-content: space-between; }
+    .month-title, .month-arrow { border: 0; background: none; font-weight: 800; }
+    .month-title { font-size: 18px; } .month-arrow { width: 32px; height: 32px; font-size: 24px; }
+    .month-summary { margin: 8px 0 18px; color: #8b93a1; font-size: 12px; }
+    .week-row, .calendar-grid { display: grid; grid-template-columns: repeat(7,1fr); gap: 6px; }
+    .week-row { margin-bottom: 8px; color: #9299a5; text-align: center; font-size: 12px; }
+    .calendar-day { aspect-ratio: 1; padding: 0; border: 0; border-radius: 50%; background: transparent; }
+    .calendar-day.outside { color: #c8cbd1; } .calendar-day.has-events { background: #eceaff; color: #6252e6; font-weight: 800; }
+    .calendar-day.selected { background: #111318; color: #fff; }
+    .selected-day-title { margin: 20px 4px 12px; font-size: 16px; font-weight: 800; }
+    .day-note-list { display: grid; gap: 12px; }
+    .day-note { width: 100%; padding: 17px; border: 0; border-radius: 18px; background: #fff; text-align: left; }
+    .day-note h3 { margin: 0 0 8px; font-size: 17px; } .day-note p { margin: 0 0 12px; color: #656d78; line-height: 1.5; }
+    .day-note time { color: #9aa1ac; font-size: 12px; }
+
+    .memory-page { background: linear-gradient(180deg,#fff2ed 0,#f5f6fa 36%); }
+    .profile-head, .timeline-head { display: flex; align-items: center; gap: 9px; }
+    .profile-head h2, .timeline-head h2 { margin: 0; font-size: 20px; }
+    .profile-head .count { flex: 1; color: #8b93a1; }
+    .profile-switch { width: 42px; height: 24px; padding: 2px; border: 0; border-radius: 999px; background: #e60012; }
+    .profile-switch::after { content:''; display:block; width:20px; height:20px; border-radius:50%; background:#fff; transform:translateX(18px); transition:transform .2s; }
+    .profile-switch.off { background:#c8ccd2; } .profile-switch.off::after { transform:translateX(0); }
+    .profile-items { display: grid; gap: 10px; margin-top: 16px; }
+    .memory-item { padding: 14px; border-radius: 15px; background: #f5f6f8; }
+    .memory-item p { margin: 7px 0 10px; line-height: 1.5; }
+    .memory-meta { display: flex; gap: 8px; color: #9aa1ac; font-size: 11px; }
+    .memory-category { color: #e60012; font-weight: 800; }
+    .memory-actions { display:flex; gap:8px; }
+    .mini-button { padding: 6px 10px; border: 0; border-radius: 10px; background: #fff; font-size: 12px; }
+    .mini-button.danger { color:#e60012; background:#fff0f1; }
+    .add-memory { width:100%; height:42px; margin-top:12px; border:1px dashed #d8dbe1; border-radius:13px; background:none; color:#858d99; font-weight:700; }
+    .timeline-head h2 { flex:1; } .timeline-filter { border:0; background:transparent; font-weight:800; }
+    .timeline-date { margin: 18px 0 4px; font-weight: 800; }
+    .timeline-event { width:100%; padding:13px 0; border:0; border-bottom:1px dashed #eceef2; background:none; display:grid; grid-template-columns:45px 46px 1fr 14px; gap:7px; text-align:left; align-items:start; }
+    .timeline-time { color:#9aa1ac; font-size:12px; } .event-tag { padding:3px 5px; border-radius:7px; text-align:center; font-size:11px; }
+    .event-tag.create { color:#168759; background:#eaf7f1; } .event-tag.update { color:#6b5ce7; background:#f0edff; } .event-tag.delete { color:#d83845; background:#fff0f1; }
+    .detail-body { margin: 0 16px; padding: 22px; border-radius: 22px; background:#fff; }
+    .detail-body h2 { font-size:25px; } .detail-copy { margin-top:18px; line-height:1.75; }
+    .diff-banner { padding:12px; border-radius:12px; background:#f0edff; display:flex; justify-content:space-between; align-items:center; color:#6557d8; font-size:12px; }
+    .diff-section { margin-top:20px; } .diff-line { padding:10px 12px; margin:6px 0; border-radius:10px; line-height:1.5; }
+    .diff-line.removed { color:#b13742; background:#fff0f1; text-decoration:line-through; } .diff-line.added { color:#13764f; background:#eaf7f1; }
+    .profile-modal-backdrop { position:fixed; z-index:210; inset:0; padding:20px; background:rgba(0,0,0,.42); display:grid; place-items:center; }
+    .profile-modal { width:min(100%,390px); padding:22px; border-radius:20px; background:#fff; display:grid; gap:10px; }
+    .profile-modal h2 { margin:0 0 4px; } .profile-modal input, .profile-modal select { height:44px; padding:0 12px; border:1px solid #dfe2e7; border-radius:11px; }
+    .modal-actions { margin-top:8px; display:flex; justify-content:flex-end; gap:8px; }
+    .primary-button, .cancel-button { padding:10px 18px; border:0; border-radius:11px; }
+    .primary-button { background:#e60012; color:#fff; } .cancel-button { background:#f1f2f4; }
+
+    @media (max-width: 430px) {
+      .notes-page { max-width: none; }
+      .bottom-actions { max-width: none; }
+      .landing-eyebrow { margin-top: 28px; }
+    }
+  </style>
+</head>
+<body>
+  <main id="landing" class="landing-page">
+    <div class="landing-eyebrow">投资笔记 POC</div>
+    <section class="landing-center">
+      <img class="landing-avatar" data-avatar alt="投资助手头像">
+      <h1 class="landing-title"><span>投资助手</span><span>笔记</span></h1>
+      <p class="landing-desc">记录投资想法<br>沉淀个人知识库</p>
+    </section>
+    <button id="enterButton" class="enter-button" type="button">
+      <span>进入</span>
+      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </button>
+  </main>
+
+  <main id="notes" class="notes-page hidden">
+    <header class="notes-header">
+      <button id="backButton" class="icon-button" type="button" aria-label="返回">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button id="searchButton" class="search-bar" type="button" aria-label="搜索笔记">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        <span class="search-placeholder">搜索笔记</span>
+      </button>
+    </header>
+
+    <section class="stats-strip" aria-label="笔记统计">
+      <button class="stat-card active" type="button" data-filter="all"><span class="stat-number">12</span><span class="stat-label">笔记总数</span></button>
+      <button class="stat-card" type="button" data-filter="voice"><span class="stat-number">4</span><span class="stat-label">语音笔记</span></button>
+      <button class="stat-card" type="button" data-filter="text"><span class="stat-number">8</span><span class="stat-label">文字笔记</span></button>
+    </section>
+
+    <section class="notes-list-section">
+      <div class="list-title-row">
+        <h2 class="list-title">笔记列表 <span id="listCount" class="list-count">(12)</span></h2>
+        <button id="filterButton" class="filter-button" type="button" aria-label="筛选">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M7 12h10M10 18h4"/></svg>
+        </button>
+      </div>
+
+      <div class="notes-list">
+        <article class="note-card" data-type="text" data-note="innovation">
+          <div class="note-card-body">
+            <h3 class="note-title">创新药出海：从授权交易看产业趋势</h3>
+            <p class="note-summary">梳理近期创新药 License-out 交易，重点关注临床阶段、首付款结构与海外合作方的商业化能力。</p>
+            <div class="note-tags"><span class="tag-pill">创新药</span><span class="tag-pill">出海</span></div>
+            <time class="note-time">今天 10:32 · 文字笔记</time>
+          </div>
+          <button class="note-more" type="button" aria-label="更多操作">•••</button>
+        </article>
+
+        <article class="note-card" data-type="voice" data-note="semiconductor">
+          <div class="note-card-body">
+            <h3 class="note-title">半导体设备国产化跟踪</h3>
+            <p class="note-summary">记录本周调研要点：先进制程扩产节奏仍需观察，成熟制程设备订单确定性相对更高。</p>
+            <div class="note-tags"><span class="tag-pill">半导体</span><span class="tag-pill">设备</span></div>
+            <time class="note-time">昨天 18:05 · 语音笔记</time>
+          </div>
+          <button class="note-more" type="button" aria-label="更多操作">•••</button>
+        </article>
+
+        <article class="note-card" data-type="text" data-note="gold">
+          <div class="note-card-body">
+            <h3 class="note-title">黄金配置价值复盘</h3>
+            <p class="note-summary">从实际利率、央行购金和避险需求三个维度，重新检查黄金在组合中的配置逻辑。</p>
+            <div class="note-tags"><span class="tag-pill">黄金</span><span class="tag-pill">资产配置</span></div>
+            <time class="note-time">7月20日 · 文字笔记</time>
+          </div>
+          <button class="note-more" type="button" aria-label="更多操作">•••</button>
+        </article>
+      </div>
+    </section>
+
+    <nav class="bottom-actions" aria-label="主要操作">
+      <button id="assistantButton" class="bottom-action" type="button">
+        <img class="avatar" data-avatar alt="">
+        <span>投资助手</span>
+      </button>
+      <button id="recordButton" class="bottom-action" type="button">
+        <span class="action-ring">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/></svg>
+        </span>
+        <span>录音</span>
+      </button>
+      <button id="textButton" class="bottom-action" type="button">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L8 18l-4 1 1-4Z"/></svg>
+        <span>文字</span>
+      </button>
+    </nav>
+  </main>
+
+  <div id="sideScrim" class="side-scrim hidden"></div>
+  <aside id="profileDrawer" class="profile-drawer hidden" aria-label="个人菜单">
+    <button class="drawer-profile" type="button"><span class="drawer-profile-avatar">投</span><strong>投资达人</strong><b>›</b></button>
+    <section>
+      <div class="drawer-metrics">
+        <div class="drawer-metric"><strong data-total-notes>12</strong><span>全部笔记</span></div>
+        <div class="drawer-metric"><strong data-active-days>6</strong><span>累计天数</span></div>
+        <div class="drawer-metric"><strong data-streak>-</strong><span>连续天数</span></div>
+      </div>
+      <div id="drawerHeatmap" class="event-heatmap"></div>
+      <div class="heat-months"><span>4月</span><span>5月</span><span>6月</span><span>7月</span></div>
+    </section>
+    <nav class="drawer-nav">
+      <button class="drawer-nav-button" type="button" data-feature-page="calendarPage"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16v15H4zM8 3v4M16 3v4M7 11h4M7 15h7"/></svg><span>日历</span><b>›</b></button>
+      <button class="drawer-nav-button" type="button" data-feature-page="memoryPage"><svg class="icon" viewBox="0 0 24 24"><path d="M5 4h14v16H5zM9 8h6M9 12h6M9 16h3"/></svg><span>记忆</span><b>›</b></button>
+      <button class="drawer-nav-button" type="button" data-feature-page="timelinePage"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 3v4M16 3v4M8 11h3M8 15h6"/></svg><span>时间线</span><b>›</b></button>
+    </nav>
+  </aside>
+  <button id="drawerHandle" class="drawer-handle hidden" type="button" aria-label="展开个人菜单" aria-controls="profileDrawer" aria-expanded="false"></button>
+
+  <main id="calendarPage" class="feature-page hidden">
+    <header class="feature-header"><button class="round-button feature-back" type="button" aria-label="返回笔记列表"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1>日历</h1><span></span></header>
+    <div class="feature-content">
+      <section class="feature-surface">
+        <div class="drawer-metrics"><div class="drawer-metric"><strong data-total-notes>12</strong><span>全部笔记</span></div><div class="drawer-metric"><strong data-active-days>6</strong><span>累计天数</span></div><div class="drawer-metric"><strong data-streak>-</strong><span>连续天数</span></div></div>
+        <div id="calendarHeatmap" class="event-heatmap"></div><div class="heat-months"><span>4月</span><span>5月</span><span>6月</span><span>7月</span></div>
+        <div class="heat-legend"><span class="legend-cell"></span><span>没有记录</span><span>｜</span><span>较少</span><span class="legend-cell l1"></span><span class="legend-cell l2"></span><span class="legend-cell l3"></span><span>较多</span></div>
+      </section>
+      <section class="feature-surface">
+        <div class="calendar-top"><button id="monthTitle" class="month-title" type="button">2026-07⌄</button><div><button id="prevMonth" class="month-arrow" type="button">‹</button><button id="nextMonth" class="month-arrow" type="button">›</button></div></div>
+        <div id="monthSummary" class="month-summary"></div><div class="week-row"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div><div id="calendarGrid" class="calendar-grid"></div>
+      </section>
+      <div id="selectedDayTitle" class="selected-day-title"></div><section id="dayNoteList" class="day-note-list"></section>
+    </div>
+  </main>
+
+  <main id="memoryPage" class="feature-page memory-page hidden">
+    <header class="feature-header"><button class="round-button feature-back" type="button" aria-label="返回笔记列表"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1>记忆库</h1><span></span></header>
+    <div class="feature-content">
+      <section class="feature-surface"><div class="profile-head"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 9h8M8 13h5"/></svg><h2>用户画像</h2><span id="profileCount" class="count">（5条）</span><button id="profileSwitch" class="profile-switch" type="button" aria-label="关闭用户画像"></button></div><div id="profileItems" class="profile-items"></div><button id="addMemory" class="add-memory" type="button">＋ 新增记忆</button></section>
+    </div>
+  </main>
+
+  <main id="timelinePage" class="feature-page hidden">
+    <header class="feature-header"><button class="round-button feature-back" type="button" aria-label="返回笔记列表"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1>时间线</h1><span></span></header>
+    <div class="feature-content">
+      <section class="feature-surface"><div class="timeline-head"><svg class="icon" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM8 3v4M16 3v4M8 11h3M8 15h6"/></svg><h2>笔记操作记录</h2><select id="timelineFilter" class="timeline-filter" aria-label="筛选事件"><option value="all">全部</option><option value="create">新增</option><option value="update">编辑</option><option value="delete">删除</option></select></div><div id="timelineList"></div></section>
+    </div>
+  </main>
+
+  <main id="noteDetailPage" class="feature-page hidden">
+    <header class="feature-header"><button id="detailBack" class="round-button" type="button" aria-label="返回上一页"><svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button><h1>笔记详情</h1><span></span></header>
+    <article class="detail-body"><div id="diffBanner" class="diff-banner hidden"><span>正在查看本次编辑前后差异</span><button id="exitDiff" class="mini-button" type="button">退出 Diff</button></div><h2 id="detailTitle"></h2><div id="detailTags"></div><div id="detailMeta" class="note-time"></div><div id="detailCopy" class="detail-copy"></div><div id="diffContent" class="hidden"></div></article>
+  </main>
+
+  <div id="profileModal" class="profile-modal-backdrop hidden"><form id="profileForm" class="profile-modal"><h2 id="profileModalTitle">编辑记忆</h2><input id="memoryId" type="hidden"><label for="memoryCategory">分类</label><select id="memoryCategory"><option>回答偏好</option><option>分析偏好</option><option>长期关注</option><option>当前目标</option><option>用户边界</option></select><label for="memoryContent">记忆内容</label><input id="memoryContent" maxlength="80" required><div class="modal-actions"><button id="cancelMemory" class="cancel-button" type="button">取消</button><button class="primary-button" type="submit">保存</button></div></form></div>
+
+  <div id="assistantOverlay" class="sheet-overlay hidden" role="dialog" aria-modal="true" aria-label="投资助手">
+    <section class="assistant-sheet">
+      <header class="assistant-header">
+        <button id="assistantBack" class="icon-button assistant-back" type="button" aria-label="返回">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+        <div class="assistant-profile">
+          <img class="assistant-avatar" data-avatar alt="投资助手头像">
+          <div class="assistant-titles"><span id="assistantName" class="assistant-name">投资助手</span><span id="assistantSubtitle" class="assistant-subtitle">选择问答入口</span></div>
+        </div>
+        <div class="assistant-actions">
+          <button id="newSessionButton" class="icon-button hidden" type="button" aria-label="新建会话">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          </button>
+          <button id="closeAssistant" class="icon-button" type="button" aria-label="关闭">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="assistant-body">
+        <section id="assistantEntryView" class="assistant-view">
+          <button id="closeAssistantEntry" class="entry-close" type="button" aria-label="关闭">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          </button>
+          <h2 class="assistant-view-title">想从哪里开始？</h2>
+          <p class="assistant-view-desc">通用问题直接问投资助手，围绕固定投资方向的研究进入专题。</p>
+          <div class="qa-entry-list">
+            <button id="generalQaEntry" class="qa-entry-card" type="button">
+              <span class="entry-mark">问</span>
+              <span class="entry-copy"><strong>投资助手问答</strong><span>延续现有问答，使用个人笔记、记忆和金融 Skill</span></span>
+              <span class="entry-arrow">›</span>
+            </button>
+            <button id="topicQaEntry" class="qa-entry-card topic" type="button">
+              <span class="entry-mark">研</span>
+              <span class="entry-copy"><strong>投资专题</strong><span>在固定标签范围内沉淀会话并进行多角色分析</span></span>
+              <span class="entry-arrow">›</span>
+            </button>
+          </div>
+        </section>
+
+        <section id="generalQaView" class="assistant-view hidden">
+          <p class="assistant-greeting">Hi，我是您的投资助手。</p>
+          <div class="suggestions">
+            <button class="suggestion general-suggestion" type="button">帮我整理最近一周的笔记</button>
+            <button class="suggestion general-suggestion" type="button">总结我关于创新药出海的观点</button>
+            <button class="suggestion general-suggestion" type="button">对比近期半导体和黄金笔记</button>
+          </div>
+        </section>
+
+        <section id="topicListView" class="assistant-view hidden">
+          <h2 class="assistant-view-title">投资专题</h2>
+          <p class="assistant-view-desc">选择已有专题继续问答，或创建一个新的研究方向。</p>
+          <div class="topic-list-head"><span>我的专题</span><button id="newTopicButton" class="small-primary" type="button">＋ 新建专题</button></div>
+          <div id="topicList" class="topic-list"></div>
+        </section>
+
+        <section id="topicCreateView" class="assistant-view hidden">
+          <h2 class="assistant-view-title">新建投资专题</h2>
+          <p class="assistant-view-desc">专题将严格使用所选标签下的笔记，不会新建或复制笔记库。</p>
+          <div class="topic-form">
+            <div class="form-field">
+              <div class="form-label-row"><label for="topicNameInput">专题名称 <span class="required">*</span></label><small id="topicNameCount">0/30</small></div>
+              <input id="topicNameInput" class="topic-name-input" type="text" maxlength="30" placeholder="例如：AI 算力投资研究" autocomplete="off">
+            </div>
+            <div class="form-field">
+              <div class="form-label-row"><label for="topicTagSearch">专题标签 <span class="required">*</span></label><small id="topicTagCount">0/5</small></div>
+              <div class="tag-combobox">
+                <span id="topicSelectedTags"></span>
+                <input id="topicTagSearch" class="topic-tag-search" type="text" placeholder="搜索已有标签" autocomplete="off">
+              </div>
+              <p id="topicTagHelp" class="form-help">输入关键词搜索已有标签，最多选择5个。</p>
+              <div id="topicTagResults" class="topic-tag-results hidden"></div>
+            </div>
+            <button id="createTopicSubmit" class="create-topic-submit" type="button" disabled>创建并进入</button>
+          </div>
+        </section>
+
+        <section id="topicChatView" class="assistant-view hidden">
+          <div id="topicModeNote" class="topic-mode-note"></div>
+          <div id="topicChatFeed" class="topic-chat-feed">
+            <p class="assistant-greeting">专题已准备好，可以开始提问。</p>
+            <div class="suggestions">
+              <button class="suggestion topic-suggestion" type="button">梳理这个专题的核心投资逻辑</button>
+              <button class="suggestion topic-suggestion" type="button">从风险视角检查当前判断</button>
+              <button class="suggestion topic-suggestion" type="button">结合我的投资偏好、最近笔记变化和过去讨论，重新评估这个专题</button>
+              <button class="suggestion topic-suggestion" type="button">这个专题一共有多少篇笔记？</button>
+            </div>
+          </div>
+        </section>
+      </div>
+      <div id="assistantInputBar" class="assistant-input-bar hidden">
+        <div class="input-row">
+          <input id="assistantInput" class="assistant-input" type="text" placeholder="有问题尽管问投资助手">
+          <button id="sendButton" class="send-button" type="button" aria-label="发送问题">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div id="assistantToolbar" class="toolbar"></div>
+      </div>
+
+      <section id="scopePanel" class="scope-panel hidden" aria-label="设置检索范围">
+        <header class="scope-head"><span></span><h2>设置检索范围</h2><button id="scopeClose" class="scope-close" type="button" aria-label="关闭检索范围">×</button></header>
+        <div class="scope-tabs">
+          <button class="scope-tab active" type="button" data-scope-tab="notes">指定笔记</button>
+          <button class="scope-tab" type="button" data-scope-tab="filters">条件筛选</button>
+        </div>
+        <div class="scope-content">
+          <div id="scopeNotesView">
+            <p class="scope-tip">仅从你明确选择的笔记中检索，适合针对特定材料提问。</p>
+            <label class="scope-search"><span>⌕</span><input id="scopeNoteSearch" type="text" placeholder="搜索笔记" autocomplete="off"></label>
+            <div id="scopeNoteList" class="scope-note-list"></div>
+          </div>
+          <div id="scopeFiltersView" class="hidden">
+            <section class="scope-filter-group"><h3>标题关键字</h3><input id="scopeTitleKeyword" class="scope-keyword" type="text" placeholder="例如：新能源行业策略"></section>
+            <section class="scope-filter-group"><h3>创建时间</h3><div id="scopeTimeOptions" class="scope-filter-options"><button class="scope-filter-chip active" type="button">不限</button><button class="scope-filter-chip" type="button">近3天</button><button class="scope-filter-chip" type="button">近7天</button><button class="scope-filter-chip" type="button">近30天</button><button class="scope-filter-chip" type="button">近半年</button><button class="scope-filter-chip" type="button">近一年</button></div></section>
+            <section class="scope-filter-group"><h3>笔记标签　<small style="color:#aaa;font-weight:400">（可多选）</small></h3><div id="scopeTagOptions" class="scope-filter-options"><button class="scope-filter-chip" type="button">新能源</button><button class="scope-filter-chip" type="button">半导体</button><button class="scope-filter-chip" type="button">投资</button><button class="scope-filter-chip" type="button">宏观</button><button class="scope-filter-chip" type="button">AI</button><button class="scope-filter-chip add" type="button" aria-label="更多标签">＋</button></div></section>
+          </div>
+        </div>
+        <footer class="scope-foot"><div id="scopeSummary" class="scope-summary">已选择 0 篇笔记</div><button id="scopeConfirm" class="scope-confirm" type="button" disabled>确认检索范围</button></footer>
+      </section>
+    </section>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status"></div>
+
+  <script>
+    const avatarSrc = 'data:image/png;base64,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';
+    document.querySelectorAll('[data-avatar]').forEach(image => { image.src = avatarSrc; });
+    const landing = document.querySelector('#landing');
+    const notes = document.querySelector('#notes');
+    const overlay = document.querySelector('#assistantOverlay');
+    const toast = document.querySelector('#toast');
+    const sideScrim = document.querySelector('#sideScrim');
+    const profileDrawer = document.querySelector('#profileDrawer');
+    const drawerHandle = document.querySelector('#drawerHandle');
+    const featurePages = [...document.querySelectorAll('.feature-page')];
+    const assistantViews = [...document.querySelectorAll('.assistant-view')];
+    const assistantInputBar = document.querySelector('#assistantInputBar');
+    const assistantToolbar = document.querySelector('#assistantToolbar');
+    const assistantBack = document.querySelector('#assistantBack');
+    const assistantName = document.querySelector('#assistantName');
+    const assistantSubtitle = document.querySelector('#assistantSubtitle');
+    const newSessionButton = document.querySelector('#newSessionButton');
+    const topicTagCatalog = [
+      {id:'ai-compute',name:'AI算力',count:28},{id:'ai-app',name:'AI应用',count:16},{id:'ai-chip',name:'AI芯片',count:21},
+      {id:'ai-agent',name:'AI Agent',count:12},
+      {id:'semiconductor',name:'半导体',count:34},{id:'robot',name:'机器人',count:12},{id:'innovation',name:'创新药',count:26},
+      {id:'new-energy',name:'新能源',count:31},{id:'solar',name:'光伏',count:18},{id:'storage',name:'储能',count:14},
+      {id:'consumer',name:'消费',count:22},{id:'macro',name:'宏观',count:27},{id:'company',name:'公司研究',count:43}
+    ];
+    const investmentTopics = [
+      {id:'topic-ai',name:'AI 算力投资研究',tags:['AI','算力','半导体']},
+      {id:'topic-innovation',name:'创新药出海研究',tags:['创新药','公司研究']}
+    ];
+    let assistantView = 'entry';
+    let currentTopic = null;
+    let selectedTopicTagIds = [];
+    let topicDemoTimers = [];
+    const scopeNotes = [
+      {id:'n1',title:'估值74.4亿元的硅基流动冲击“AI Token工厂第一股”阿里+华为+美团+智谱押注',meta:'导入资料　7月16日更新'},
+      {id:'n2',title:'昨天刚爆料英伟达“Kyber机架”项目延迟，供应链影响几何',meta:'导入资料　7月15日更新'},
+      {id:'n3',title:'一周内连发两份涉诉公告，国晟科技控股子公司遭1.15亿元贷款诉讼',meta:'导入资料　7月14日更新'},
+      {id:'n4',title:'被华为、阿里、美国追捧，这家「Token工厂」为何着急IPO？',meta:'导入资料　7月12日更新'},
+      {id:'n5',title:'新股覆盖研究：永励精密',meta:'导入资料　7月11日更新'}
+    ];
+    let scopeMode = 'notes';
+    let selectedScopeNoteIds = [];
+
+    const eventCounts = { '2026-05-28':1, '2026-06-18':3, '2026-06-19':2, '2026-06-27':1, '2026-07-12':1, '2026-07-14':4 };
+    const noteData = {
+      innovation:{title:'创新药出海：从授权交易看产业趋势',tags:['创新药','出海'],meta:'今天 10:32 · 文字笔记',copy:'梳理近期创新药 License-out 交易，重点关注临床阶段、首付款结构与海外合作方的商业化能力。'},
+      semiconductor:{title:'半导体设备国产化跟踪',tags:['半导体','设备'],meta:'昨天 18:05 · 语音笔记',copy:'记录本周调研要点：先进制程扩产节奏仍需观察，成熟制程设备订单确定性相对更高。'},
+      gold:{title:'黄金配置价值复盘',tags:['黄金','资产配置'],meta:'7月12日 20:10 编辑',copy:'从实际利率、央行购金和避险需求三个维度，重新检查黄金在组合中的配置逻辑。'},
+      management:{title:'钉钉管理层调整笔记',tags:['组织变革','管理层'],meta:'7月14日 18:25 编辑',copy:'梳理钉钉管理层调整的背景、新 CEO 特点、阿里组织变革和文化回归，并记录后续需要持续验证的经营指标。'},
+      management2:{title:'钉钉管理层调整笔记整理',tags:['组织变革'],meta:'7月14日 15:54 新增',copy:'将管理层调整信息按照事件背景、关键人物、组织变化和潜在影响重新整理，便于后续跟踪。'},
+      ai:{title:'AI时代组织变革',tags:['AI','组织'],meta:'7月14日 15:52 新增',copy:'AI 工具正在改变组织协作方式，需要关注决策链路缩短、知识流动和岗位职责变化。'},
+      voice:{title:'录音笔记整理',tags:['语音笔记'],meta:'7月14日 15:48 新增',copy:'整理本次语音记录，提取公司治理、行业变化与风险提示三个重点。'}
+    };
+    const dayNotes = {'2026-07-14':[{id:'management',type:'update'},{id:'management2',type:'create'},{id:'ai',type:'create'},{id:'voice',type:'create'}],'2026-07-12':[{id:'gold',type:'update'}]};
+    const timelineEvents = [
+      {date:'2026-07-14',time:'18:25',type:'update',note:'management',label:'编辑了笔记「钉钉管理层调整笔记」'},
+      {date:'2026-07-14',time:'15:54',type:'create',note:'management2',label:'创建了笔记「钉钉管理层调整笔记整理」'},
+      {date:'2026-07-14',time:'15:52',type:'create',note:'ai',label:'创建了笔记「AI时代组织变革」'},
+      {date:'2026-07-14',time:'15:48',type:'create',note:'voice',label:'创建了笔记「录音笔记整理」'},
+      {date:'2026-07-12',time:'20:10',type:'update',note:'gold',label:'编辑了笔记「黄金配置价值复盘」'},
+      {date:'2026-06-27',time:'09:30',type:'delete',note:null,label:'删除了笔记「光伏产业链跟踪」'}
+    ];
+    let memories = [
+      {id:1,category:'回答偏好',content:'回答简洁，先给结论，再展开关键依据。',origin:'手动添加'},
+      {id:2,category:'分析偏好',content:'分析股票时先讲风险，再讲结论。',origin:'对话记忆'},
+      {id:3,category:'长期关注',content:'长期关注创新药出海与商业化进展。',origin:'对话记忆'},
+      {id:4,category:'当前目标',content:'正在建立公司估值与跟踪模板。',origin:'周期整理'},
+      {id:5,category:'用户边界',content:'不要记录持仓、成本价和资产规模。',origin:'手动添加'}
+    ];
+    let selectedDate = '2026-07-14';
+    let calendarMonth = new Date(2026,6,1);
+    let detailReturnPage = 'notes';
+
+    function dateKey(date) { return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`; }
+    function heatLevel(count) { return !count ? 0 : Math.min(count,4); }
+    function currentStreak(reference = new Date(2026,6,23)) {
+      const cursor = new Date(reference); if (!eventCounts[dateKey(cursor)]) return '-'; let count = 0;
+      while (eventCounts[dateKey(cursor)]) { count += 1; cursor.setDate(cursor.getDate()-1); } return count;
+    }
+
+    function setDrawer(open) {
+      profileDrawer.classList.toggle('open',open); sideScrim.classList.toggle('open',open); drawerHandle.classList.toggle('open',open);
+      drawerHandle.setAttribute('aria-expanded',String(open)); drawerHandle.setAttribute('aria-label',open?'收起个人菜单':'展开个人菜单');
+    }
+    function showFeaturePage(id) {
+      landing.classList.add('hidden'); notes.classList.add('hidden'); featurePages.forEach(page=>page.classList.toggle('hidden',page.id!==id));
+      setDrawer(false); window.scrollTo(0,0);
+    }
+    function showNotesPage() { featurePages.forEach(page=>page.classList.add('hidden')); landing.classList.add('hidden'); notes.classList.remove('hidden'); setDrawer(false); window.scrollTo(0,0); }
+
+    function renderHeatmap(targetId) {
+      const target = document.querySelector(`#${targetId}`); target.innerHTML=''; const start = new Date(2026,3,19);
+      for (let i=0;i<105;i+=1) { const date=new Date(start); date.setDate(start.getDate()+i); const key=dateKey(date); const count=eventCounts[key]||0; const cell=document.createElement('button'); cell.type='button'; cell.className=`heat-cell level-${heatLevel(count)}`; cell.setAttribute('aria-label',`${key}，${count}个笔记事件`); cell.addEventListener('click',()=>{selectedDate=key;calendarMonth=new Date(date.getFullYear(),date.getMonth(),1);renderCalendar();showFeaturePage('calendarPage');}); target.appendChild(cell); }
+    }
+    function renderCalendar() {
+      const year=calendarMonth.getFullYear(), month=calendarMonth.getMonth(), prefix=`${year}-${String(month+1).padStart(2,'0')}`;
+      document.querySelector('#monthTitle').textContent=`${prefix}⌄`; const active=Object.keys(eventCounts).filter(key=>key.startsWith(prefix)); document.querySelector('#monthSummary').textContent=`累计${active.length}天 ｜ ${active.reduce((sum,key)=>sum+eventCounts[key],0)}条笔记事件`;
+      const first=new Date(year,month,1), start=new Date(year,month,1-((first.getDay()+6)%7)), grid=document.querySelector('#calendarGrid'); grid.innerHTML='';
+      for(let i=0;i<42;i+=1){const date=new Date(start);date.setDate(start.getDate()+i);const key=dateKey(date),button=document.createElement('button');button.type='button';button.className='calendar-day';if(date.getMonth()!==month)button.classList.add('outside');if(eventCounts[key])button.classList.add('has-events');if(key===selectedDate)button.classList.add('selected');button.textContent=date.getDate();button.setAttribute('aria-label',`${key}${eventCounts[key]?`，${eventCounts[key]}个笔记事件`:'，无事件'}`);button.addEventListener('click',()=>{selectedDate=key;renderCalendar();});grid.appendChild(button);} renderSelectedDay();
+    }
+    function renderSelectedDay() {
+      const items=dayNotes[selectedDate]||[],parts=selectedDate.split('-');document.querySelector('#selectedDayTitle').textContent=`${parts[1]}月${parts[2]}日 ｜ ${items.length}条笔记`;const list=document.querySelector('#dayNoteList');list.innerHTML='';
+      if(!items.length){list.innerHTML='<div class="feature-surface">这一天没有新增或编辑过的笔记</div>';return;}items.forEach(item=>{const note=noteData[item.id],button=document.createElement('button');button.type='button';button.className='day-note';button.innerHTML=`<h3>${note.title}</h3><p>${note.copy}</p><time>${note.meta}</time>`;button.addEventListener('click',()=>openNote(item.id,item.type==='update','calendarPage'));list.appendChild(button);});
+    }
+    function renderProfile() {
+      document.querySelector('#profileCount').textContent=`（${memories.length}条）`;const target=document.querySelector('#profileItems');target.innerHTML='';memories.forEach(memory=>{const item=document.createElement('article');item.className='memory-item';item.innerHTML=`<div class="memory-meta"><span class="memory-category">${memory.category}</span><span>${memory.origin}</span></div><p>${memory.content}</p><div class="memory-actions"><button class="mini-button edit-memory" type="button">编辑</button><button class="mini-button danger delete-memory" type="button">删除</button></div>`;item.querySelector('.edit-memory').addEventListener('click',()=>openMemoryModal(memory));item.querySelector('.delete-memory').addEventListener('click',()=>{memories=memories.filter(entry=>entry.id!==memory.id);renderProfile();showToast('记忆已删除');});target.appendChild(item);});
+    }
+    function openMemoryModal(memory=null){document.querySelector('#profileModalTitle').textContent=memory?'编辑记忆':'新增记忆';document.querySelector('#memoryId').value=memory?.id||'';document.querySelector('#memoryCategory').value=memory?.category||'回答偏好';document.querySelector('#memoryContent').value=memory?.content||'';document.querySelector('#profileModal').classList.remove('hidden');}
+    function renderTimeline(){const filter=document.querySelector('#timelineFilter').value,target=document.querySelector('#timelineList');target.innerHTML='';let last='';timelineEvents.filter(event=>filter==='all'||event.type===filter).forEach(event=>{if(event.date!==last){last=event.date;const title=document.createElement('div');title.className='timeline-date';title.textContent=`${Number(event.date.slice(5,7))}月${Number(event.date.slice(8))}日`;target.appendChild(title);}const labels={create:'新增',update:'编辑',delete:'删除'},button=document.createElement('button');button.type='button';button.className='timeline-event';button.innerHTML=`<span class="timeline-time">${event.time}</span><span class="event-tag ${event.type}">${labels[event.type]}</span><span>${event.label}</span><span>›</span>`;button.addEventListener('click',()=>event.type==='delete'?showToast('该笔记已删除，无法查看'):openNote(event.note,event.type==='update','timelinePage'));target.appendChild(button);});}
+    function openNote(id,showDiff=false,returnPage='notes'){
+      const note=noteData[id];detailReturnPage=returnPage;document.querySelector('#detailTitle').textContent=note.title;document.querySelector('#detailTags').innerHTML=note.tags.map(tag=>`<span class="tag-pill">${tag}</span>`).join(' ');document.querySelector('#detailMeta').textContent=note.meta;document.querySelector('#detailCopy').textContent=note.copy;document.querySelector('#diffBanner').classList.toggle('hidden',!showDiff);document.querySelector('#diffContent').classList.toggle('hidden',!showDiff);document.querySelector('#detailCopy').classList.toggle('hidden',showDiff);if(showDiff)document.querySelector('#diffContent').innerHTML=`<section class="diff-section"><h3>标题</h3><div class="diff-line removed">钉钉管理层调整</div><div class="diff-line added">${note.title}</div></section><section class="diff-section"><h3>正文</h3><div class="diff-line removed">记录管理层变动，后续关注新 CEO 的战略方向。</div><div class="diff-line added">${note.copy}</div></section><section class="diff-section"><h3>标签</h3><div class="diff-line removed">移除：公司治理</div><div class="diff-line added">新增：${note.tags.join('、')}</div></section>`;showFeaturePage('noteDetailPage');
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => toast.classList.add('hidden'), 1800);
+    }
+
+    function bindSuggestionButtons(root = document) {
+      root.querySelectorAll('.suggestion').forEach(button => {
+        button.addEventListener('click', () => {
+          document.querySelector('#assistantInput').value = button.textContent;
+          document.querySelector('#assistantInput').focus();
+        });
+      });
+    }
+
+    function resetTopicChatFeed() {
+      topicDemoTimers.forEach(clearTimeout);
+      topicDemoTimers = [];
+      const feed = document.querySelector('#topicChatFeed');
+      feed.innerHTML = `<p class="assistant-greeting">专题已准备好，可以开始提问。</p><div class="suggestions"><button class="suggestion topic-suggestion" type="button">梳理这个专题的核心投资逻辑</button><button class="suggestion topic-suggestion" type="button">从风险视角检查当前判断</button><button class="suggestion topic-suggestion" type="button">结合我的投资偏好、最近笔记变化和过去讨论，重新评估这个专题</button><button class="suggestion topic-suggestion" type="button">这个专题一共有多少篇笔记？</button></div>`;
+      bindSuggestionButtons(feed);
+      document.querySelector('#assistantInput').value = '';
+      document.querySelector('#sendButton').disabled = false;
+    }
+
+    function scrollTopicFeed() {
+      requestAnimationFrame(() => {
+        const body = document.querySelector('.assistant-body');
+        body.scrollTop = body.scrollHeight;
+      });
+    }
+
+    function setDemoStep(id, state, label) {
+      const step = document.querySelector(`#${id}`);
+      if (!step) return;
+      step.className = `analysis-step ${state}`;
+      step.querySelector('.analysis-step-icon').textContent = state === 'done' ? '✓' : state === 'active' ? '•' : '';
+      step.querySelector('span:last-child').textContent = label;
+      scrollTopicFeed();
+    }
+
+    function finishDemoRole(id, content) {
+      const card = document.querySelector(`[data-demo-role="${id}"]`);
+      if (!card) return;
+      const status = card.querySelector('.role-status');
+      status.className = 'role-status done';
+      status.textContent = '已完成';
+      card.querySelector('.role-card-body').innerHTML = content;
+      scrollTopicFeed();
+    }
+
+    function simulateTopicDirectAnswer(query) {
+      topicDemoTimers.forEach(clearTimeout);
+      topicDemoTimers = [];
+      const feed = document.querySelector('#topicChatFeed');
+      feed.innerHTML = `
+        <div id="topicDemoQuery" class="topic-user-message"></div>
+        <section class="analysis-progress">
+          <div class="analysis-progress-head"><strong>本轮分析进度</strong><span id="analysisMode" class="analysis-mode">处理中</span></div>
+          <div class="analysis-steps">
+            <div id="stepUnderstand" class="analysis-step active"><span class="analysis-step-icon">•</span><span>理解问题中</span></div>
+            <div id="stepProfile" class="analysis-step"><span class="analysis-step-icon"></span><span>等待读取个人记忆</span></div>
+            <div id="stepRetrieve" class="analysis-step"><span class="analysis-step-icon"></span><span>等待查找专题笔记</span></div>
+            <div id="stepRead" class="analysis-step"><span class="analysis-step-icon"></span><span>等待准备回答资料</span></div>
+            <div id="stepPlan" class="analysis-step"><span class="analysis-step-icon"></span><span>等待规划回答方式</span></div>
+          </div>
+          <div class="related-sources">
+            <div id="demoProfileSource" class="retrieved-notes hidden"><span>个人记忆 · 5条</span><span>已读取</span></div>
+            <button id="demoRetrievedNotes" class="retrieved-notes hidden" type="button"><span>专题笔记 · 12篇</span><span>查看 ›</span></button>
+          </div>
+        </section>
+        <section id="directAnswerCard" class="synthesis-card hidden">
+          <div class="synthesis-head"><strong>投资助手回答</strong><span id="directAnswerStatus" class="synthesis-status streaming-dots">生成回答中</span></div>
+          <div id="directAnswerContent" class="synthesis-content"><p>正在根据当前专题范围生成回答</p></div>
+        </section>`;
+      document.querySelector('#topicDemoQuery').textContent = query;
+      document.querySelector('#sendButton').disabled = true;
+      document.querySelector('#demoRetrievedNotes').addEventListener('click', () => showToast('展示当前专题的12篇笔记'));
+      const queue = (delay, callback) => topicDemoTimers.push(setTimeout(callback, delay));
+      queue(400, () => { setDemoStep('stepUnderstand','done','理解问题完成'); setDemoStep('stepProfile','active','读取个人记忆中'); setDemoStep('stepRetrieve','active','查找专题笔记中'); });
+      queue(800, () => { setDemoStep('stepProfile','done','已读取5条个人记忆'); document.querySelector('#demoProfileSource').classList.remove('hidden'); });
+      queue(1000, () => { setDemoStep('stepRetrieve','done','已找到12篇专题笔记'); document.querySelector('#demoRetrievedNotes').classList.remove('hidden'); setDemoStep('stepRead','active','阅读相关资料中'); });
+      queue(1450, () => { setDemoStep('stepRead','done','阅读12篇笔记完成'); setDemoStep('stepPlan','active','规划回答方式中'); });
+      queue(1850, () => { setDemoStep('stepPlan','done','回答准备完成'); document.querySelector('#analysisMode').textContent='生成回答中'; document.querySelector('#directAnswerCard').classList.remove('hidden'); scrollTopicFeed(); });
+      queue(2500, () => {
+        document.querySelector('#analysisMode').className='analysis-mode done';
+        document.querySelector('#analysisMode').textContent='已完成回答';
+        document.querySelector('#directAnswerStatus').className='synthesis-status';
+        document.querySelector('#directAnswerStatus').textContent='已完成';
+        document.querySelector('#directAnswerContent').innerHTML='<p>当前「AI 算力投资研究」专题共有 <strong>12 篇</strong>笔记，均来自当前专题所选标签的动态过滤结果。标签变化后，数量会随之更新。</p><div class="answer-boundary">这是简单查询，本轮未启用多角色分析。</div>';
+        document.querySelector('#sendButton').disabled = false;
+        scrollTopicFeed();
+      });
+      scrollTopicFeed();
+    }
+
+    function simulateTopicMultiRole(query) {
+      if (/多少篇|几篇|笔记数量/.test(query)) {
+        simulateTopicDirectAnswer(query);
+        return;
+      }
+      topicDemoTimers.forEach(clearTimeout);
+      topicDemoTimers = [];
+      const useNoteEvents = /最近|变化|新建|编辑|删除|操作/.test(query);
+      const useChatArchive = /过去|之前|上次|讨论|聊过|对话/.test(query);
+      const feed = document.querySelector('#topicChatFeed');
+      feed.innerHTML = `
+        <div id="topicDemoQuery" class="topic-user-message"></div>
+        <section class="analysis-progress">
+          <div class="analysis-progress-head"><strong>本轮分析进度</strong><span id="analysisMode" class="analysis-mode">处理中</span></div>
+          <div class="analysis-steps">
+            <div id="stepUnderstand" class="analysis-step active"><span class="analysis-step-icon">•</span><span>理解问题中</span></div>
+            <div id="stepProfile" class="analysis-step"><span class="analysis-step-icon"></span><span>等待读取个人记忆</span></div>
+            <div id="stepRetrieve" class="analysis-step"><span class="analysis-step-icon"></span><span>等待查找专题笔记</span></div>
+            ${useNoteEvents ? '<div id="stepEvents" class="analysis-step"><span class="analysis-step-icon"></span><span>等待查询笔记操作记录</span></div>' : ''}
+            ${useChatArchive ? '<div id="stepArchive" class="analysis-step"><span class="analysis-step-icon"></span><span>等待查找历史对话</span></div>' : ''}
+            <div id="stepRead" class="analysis-step"><span class="analysis-step-icon"></span><span>等待准备回答资料</span></div>
+            <div id="stepPlan" class="analysis-step"><span class="analysis-step-icon"></span><span>等待规划分析视角</span></div>
+          </div>
+          <div class="related-sources">
+            <div id="demoProfileSource" class="retrieved-notes hidden"><span>个人记忆 · 5条</span><span>已读取</span></div>
+            <button id="demoRetrievedNotes" class="retrieved-notes hidden" type="button"><span>相关笔记 · 6篇</span><span>查看 ›</span></button>
+            ${useNoteEvents ? '<button id="demoNoteEvents" class="retrieved-notes hidden" type="button"><span>笔记操作记录 · 3条</span><span>查看 ›</span></button>' : ''}
+            ${useChatArchive ? '<button id="demoChatArchive" class="retrieved-notes hidden" type="button"><span>历史对话 · 2轮</span><span>查看 ›</span></button>' : ''}
+          </div>
+        </section>
+        <section id="demoRoleGroup" class="role-group hidden">
+          <div class="role-group-head"><strong>本次参与角色</strong><span class="role-count">3个视角并行分析</span></div>
+          <article class="role-card" data-demo-role="research">
+            <button class="role-card-head" type="button"><img class="role-avatar research" src="multirole_avatar/investanalyst.png" alt="投研分析师头像"><span class="role-name"><strong>投研分析师</strong><small>投资逻辑与证据</small></span><span class="role-status running">分析中</span><span class="role-chevron">›</span></button>
+            <div class="role-card-body"><p class="streaming-dots">正在梳理事实、逻辑与关键假设</p></div>
+          </article>
+          <article class="role-card" data-demo-role="risk">
+            <button class="role-card-head" type="button"><img class="role-avatar risk" src="multirole_avatar/riskinvestgator.png" alt="风险审查官头像"><span class="role-name"><strong>风险审查官</strong><small>反方证据与资料缺口</small></span><span class="role-status running">分析中</span><span class="role-chevron">›</span></button>
+            <div class="role-card-body"><p class="streaming-dots">正在检查风险、冲突与不确定性</p></div>
+          </article>
+          <article class="role-card" data-demo-role="tracking">
+            <button class="role-card-head" type="button"><img class="role-avatar tracking" src="multirole_avatar/trackinganalyst.png" alt="跟踪分析师头像"><span class="role-name"><strong>跟踪分析师</strong><small>催化与验证信号</small></span><span class="role-status running">分析中</span><span class="role-chevron">›</span></button>
+            <div class="role-card-body"><p class="streaming-dots">正在提炼后续验证节点</p></div>
+          </article>
+        </section>
+        <section id="demoSynthesis" class="synthesis-card hidden">
+          <div class="synthesis-head"><strong>投资助手综合</strong><span id="synthesisStatus" class="synthesis-status streaming-dots">正在综合</span></div>
+          <div id="synthesisContent" class="synthesis-content"><p>正在整理角色共识、分歧和结论边界</p></div>
+        </section>`;
+      document.querySelector('#topicDemoQuery').textContent = query;
+      document.querySelector('#sendButton').disabled = true;
+      feed.querySelectorAll('.role-card-head').forEach(button => button.addEventListener('click', () => button.closest('.role-card').classList.toggle('collapsed')));
+      document.querySelector('#demoRetrievedNotes').addEventListener('click', () => showToast('展示本轮召回的6篇相关笔记'));
+      document.querySelector('#demoNoteEvents')?.addEventListener('click', () => showToast('展示本轮查询到的3条笔记操作记录'));
+      document.querySelector('#demoChatArchive')?.addEventListener('click', () => showToast('展示本轮召回的2轮历史对话'));
+      const queue = (delay, callback) => topicDemoTimers.push(setTimeout(callback, delay));
+      queue(450, () => {
+        setDemoStep('stepUnderstand','done','理解问题完成');
+        setDemoStep('stepProfile','active','读取个人记忆中');
+        setDemoStep('stepRetrieve','active','查找专题笔记中');
+        if (useNoteEvents) setDemoStep('stepEvents','active','查询笔记操作记录中');
+        if (useChatArchive) setDemoStep('stepArchive','active','查找历史对话中');
+      });
+      queue(850, () => { setDemoStep('stepProfile','done','已读取5条个人记忆'); document.querySelector('#demoProfileSource').classList.remove('hidden'); });
+      queue(1050, () => { setDemoStep('stepRetrieve','done','已找到6篇相关笔记'); document.querySelector('#demoRetrievedNotes').classList.remove('hidden'); });
+      if (useNoteEvents) queue(1200, () => { setDemoStep('stepEvents','done','已找到3条笔记操作记录'); document.querySelector('#demoNoteEvents').classList.remove('hidden'); });
+      if (useChatArchive) queue(1350, () => { setDemoStep('stepArchive','done','已找到2轮相关对话'); document.querySelector('#demoChatArchive').classList.remove('hidden'); });
+      queue(1500, () => setDemoStep('stepRead','active','阅读相关资料中'));
+      queue(1900, () => { setDemoStep('stepRead','done',useNoteEvents || useChatArchive ? '相关资料准备完成' : '阅读6篇笔记完成'); setDemoStep('stepPlan','active','规划分析视角中'); });
+      queue(2350, () => { setDemoStep('stepPlan','done','已启用3个分析视角'); document.querySelector('#analysisMode').textContent='多角色分析中'; document.querySelector('#demoRoleGroup').classList.remove('hidden'); scrollTopicFeed(); });
+      queue(3350, () => finishDemoRole('research','<ul><li>核心逻辑来自算力需求增长与基础设施投入的持续性 <button class="citation" type="button">[1]</button></li><li>当前资料支持产业趋势，但盈利兑现仍依赖利用率提升 <button class="citation" type="button">[2]</button></li></ul>'));
+      queue(3700, () => finishDemoRole('risk',`<ul><li>资本开支前置，需求兑现不及预期可能放大估值压力 <button class="citation" type="button">[3]</button></li><li>${useChatArchive ? '过去讨论中也曾关注估值透支问题 <button class="citation" type="button">[C1]</button>' : '笔记对价格竞争和替代技术覆盖不足，结论存在资料缺口'}</li></ul>`));
+      queue(4050, () => finishDemoRole('tracking',`<ul><li>重点跟踪订单增速、交付周期和算力利用率</li><li>${useNoteEvents ? '近期编辑记录补充了交付周期数据，可作为下一轮验证基线 <button class="citation" type="button">[E1]</button>' : '若连续两个周期低于笔记中的预期区间，需要重新评估判断 <button class="citation" type="button">[4]</button>'}</li></ul>`));
+      queue(4300, () => { document.querySelector('#analysisMode').textContent='投资助手综合中'; document.querySelector('#demoSynthesis').classList.remove('hidden'); scrollTopicFeed(); });
+      queue(5250, () => {
+        document.querySelector('#analysisMode').className='analysis-mode done';
+        document.querySelector('#analysisMode').textContent='已完成回答';
+        document.querySelector('#synthesisStatus').className='synthesis-status';
+        document.querySelector('#synthesisStatus').textContent='已完成';
+        document.querySelector('#synthesisContent').innerHTML=`<p>结合当前专题笔记${useNoteEvents ? '、近期笔记操作记录' : ''}${useChatArchive ? '和过去讨论' : ''}，AI 算力需求仍处于扩张阶段，但“需求增长”能否转化为可持续盈利，是当前判断的关键边界。</p><h4>角色共识</h4><ul><li>产业需求方向偏正面，但兑现节奏需要持续验证 <button class="citation" type="button">[1]</button><button class="citation" type="button">[2]</button></li></ul><h4>主要分歧与风险</h4><ul><li>投研视角更关注需求空间，风险视角提示估值与资本开支错配 <button class="citation" type="button">[3]</button>${useChatArchive ? '<button class="citation" type="button">[C1]</button>' : ''}</li></ul><h4>后续关注</h4><ul><li>订单、交付周期与算力利用率是下一阶段最值得跟踪的信号 ${useNoteEvents ? '<button class="citation" type="button">[E1]</button>' : '<button class="citation" type="button">[4]</button>'}</li></ul><div class="answer-boundary">已参考个人记忆调整表达方式；投资事实仅来自当前专题允许使用的资料，不构成投资建议。</div>`;
+        feed.querySelectorAll('.citation').forEach(button => button.addEventListener('click', () => showToast(`打开引用来源 ${button.textContent}`)));
+        document.querySelector('#sendButton').disabled = false;
+        scrollTopicFeed();
+      });
+      scrollTopicFeed();
+    }
+
+    function showAssistantView(view, topic = currentTopic) {
+      document.querySelector('#scopePanel').classList.add('hidden');
+      assistantView = view;
+      overlay.classList.toggle('entry-overlay-mode', view === 'entry');
+      document.querySelector('.assistant-sheet').classList.toggle('entry-mode', view === 'entry');
+      assistantViews.forEach(node => node.classList.toggle('hidden', node.id !== ({
+        entry:'assistantEntryView', general:'generalQaView', topicList:'topicListView',
+        topicCreate:'topicCreateView', topicChat:'topicChatView'
+      })[view]));
+      const isChat = view === 'general' || view === 'topicChat';
+      assistantInputBar.classList.toggle('hidden', !isChat);
+      assistantBack.classList.toggle('visible', view !== 'entry');
+      newSessionButton.classList.toggle('hidden', !isChat);
+
+      if (view === 'entry') {
+        assistantName.textContent = '投资助手';
+        assistantSubtitle.textContent = '选择问答入口';
+      } else if (view === 'general') {
+        assistantName.textContent = '投资助手';
+        assistantSubtitle.textContent = '投资助手问答 · 个人知识与历史对话';
+        assistantToolbar.innerHTML = '<button class="tool-pill" type="button">深度思考</button><button class="tool-pill" type="button">检索范围</button><button class="tool-pill" type="button">投资技能</button>';
+      } else if (view === 'topicList') {
+        assistantName.textContent = '投资专题';
+        assistantSubtitle.textContent = '选择专题或新建专题';
+        renderTopicList();
+      } else if (view === 'topicCreate') {
+        assistantName.textContent = '新建专题';
+        assistantSubtitle.textContent = '设置名称与标签范围';
+      } else if (view === 'topicChat' && topic) {
+        const topicChanged = currentTopic?.id !== topic.id;
+        currentTopic = topic;
+        if (topicChanged) resetTopicChatFeed();
+        assistantName.textContent = topic.name;
+        assistantSubtitle.textContent = '投资专题 · 多角色问答';
+        document.querySelector('#topicModeNote').innerHTML = `<strong>${topic.name}</strong>严格基于「${topic.tags.join('、')}」标签下的笔记进行回答。`;
+        assistantToolbar.innerHTML = '<button class="tool-pill topic-scope-pill" type="button">检索范围</button><button class="tool-pill" type="button">投资技能</button>';
+      }
+      document.querySelector('.assistant-body').scrollTop = 0;
+    }
+
+    function renderTopicList() {
+      const target = document.querySelector('#topicList');
+      target.innerHTML = investmentTopics.map(topic => `<button class="topic-row" type="button" data-topic-id="${topic.id}"><span class="topic-row-mark">研</span><span class="topic-row-copy"><strong>${topic.name}</strong><span class="topic-mini-tags">${topic.tags.map(tag=>`<span class="topic-mini-tag">${tag}</span>`).join('')}</span></span><span class="entry-arrow">›</span></button>`).join('');
+      target.querySelectorAll('[data-topic-id]').forEach(button => button.addEventListener('click', () => {
+        const topic = investmentTopics.find(item => item.id === button.dataset.topicId);
+        showAssistantView('topicChat', topic);
+      }));
+    }
+
+    function resetTopicForm() {
+      document.querySelector('#topicNameInput').value = '';
+      document.querySelector('#topicNameCount').textContent = '0/30';
+      document.querySelector('#topicTagSearch').value = '';
+      selectedTopicTagIds = [];
+      document.querySelector('#topicTagHelp').textContent = '输入关键词搜索已有标签，最多选择5个。';
+      document.querySelector('#topicTagHelp').classList.remove('error');
+      renderSelectedTopicTags();
+      renderTopicTagResults();
+      validateTopicForm();
+    }
+
+    function renderSelectedTopicTags() {
+      const target = document.querySelector('#topicSelectedTags');
+      target.innerHTML = selectedTopicTagIds.map(id => {
+        const tag = topicTagCatalog.find(item => item.id === id);
+        return `<span class="topic-selected-tag">${tag.name}<button type="button" data-remove-topic-tag="${id}" aria-label="删除${tag.name}">×</button></span>`;
+      }).join('');
+      target.querySelectorAll('[data-remove-topic-tag]').forEach(button => button.addEventListener('click', () => {
+        selectedTopicTagIds = selectedTopicTagIds.filter(id => id !== button.dataset.removeTopicTag);
+        renderSelectedTopicTags(); renderTopicTagResults(document.querySelector('#topicTagSearch').value); validateTopicForm();
+      }));
+      document.querySelector('#topicTagCount').textContent = `${selectedTopicTagIds.length}/5`;
+    }
+
+    function renderTopicTagResults(query = '') {
+      const keyword = query.trim().toLowerCase();
+      const target = document.querySelector('#topicTagResults');
+      if (!keyword) {
+        target.classList.add('hidden');
+        target.innerHTML = '';
+        return;
+      }
+      const matches = topicTagCatalog.filter(tag => !selectedTopicTagIds.includes(tag.id)).filter(tag => tag.name.toLowerCase().includes(keyword)).slice(0,6);
+      target.classList.remove('hidden');
+      if (!matches.length) { target.innerHTML = '<div class="tag-empty">未找到相关标签</div>'; return; }
+      target.innerHTML = matches.map(tag => `<div class="tag-result"><span class="tag-result-icon">⌕</span><span><strong>${tag.name}</strong><small>${tag.count} 篇笔记</small></span><button class="tag-result-add" type="button" data-topic-tag="${tag.id}" aria-label="添加${tag.name}">＋</button></div>`).join('');
+      target.querySelectorAll('[data-topic-tag]').forEach(button => button.addEventListener('click', () => addTopicTag(button.dataset.topicTag)));
+    }
+
+    function addTopicTag(id) {
+      if (selectedTopicTagIds.includes(id)) return;
+      if (selectedTopicTagIds.length >= 5) {
+        document.querySelector('#topicTagHelp').textContent = '每个专题最多选择5个标签。';
+        document.querySelector('#topicTagHelp').classList.add('error');
+        showToast('最多选择5个标签'); return;
+      }
+      const activeKeyword = document.querySelector('#topicTagSearch').value;
+      selectedTopicTagIds.push(id);
+      document.querySelector('#topicTagHelp').textContent = '输入关键词搜索已有标签，最多选择5个。';
+      document.querySelector('#topicTagHelp').classList.remove('error');
+      renderSelectedTopicTags(); renderTopicTagResults(activeKeyword); validateTopicForm();
+      document.querySelector('#topicTagSearch').focus();
+    }
+
+    function validateTopicForm() {
+      const valid = document.querySelector('#topicNameInput').value.trim().length > 0 && selectedTopicTagIds.length > 0;
+      document.querySelector('#createTopicSubmit').disabled = !valid;
+    }
+
+    function openScopePanel() {
+      scopeMode = 'notes';
+      document.querySelector('#scopePanel').classList.remove('hidden');
+      setScopeMode('notes');
+      renderScopeNotes();
+      updateScopeSummary();
+    }
+
+    function closeScopePanel() { document.querySelector('#scopePanel').classList.add('hidden'); }
+
+    function setScopeMode(mode) {
+      scopeMode = mode;
+      document.querySelectorAll('[data-scope-tab]').forEach(tab => tab.classList.toggle('active', tab.dataset.scopeTab === mode));
+      document.querySelector('#scopeNotesView').classList.toggle('hidden', mode !== 'notes');
+      document.querySelector('#scopeFiltersView').classList.toggle('hidden', mode !== 'filters');
+      updateScopeSummary();
+    }
+
+    function renderScopeNotes(query = '') {
+      const keyword = query.trim().toLowerCase();
+      const visible = scopeNotes.filter(note => !keyword || note.title.toLowerCase().includes(keyword));
+      const target = document.querySelector('#scopeNoteList');
+      target.innerHTML = visible.map(note => `<button class="scope-note ${selectedScopeNoteIds.includes(note.id)?'selected':''}" type="button" data-scope-note="${note.id}"><span class="scope-note-icon">↗</span><span class="scope-note-copy"><strong>${note.title}</strong><small>${note.meta}</small></span><span class="scope-check">✓</span></button>`).join('');
+      target.querySelectorAll('[data-scope-note]').forEach(button => button.addEventListener('click', () => {
+        const id = button.dataset.scopeNote;
+        selectedScopeNoteIds = selectedScopeNoteIds.includes(id) ? selectedScopeNoteIds.filter(item => item !== id) : [...selectedScopeNoteIds,id];
+        renderScopeNotes(document.querySelector('#scopeNoteSearch').value); updateScopeSummary();
+      }));
+    }
+
+    function selectedFilterLabels() {
+      const labels = [];
+      const keyword = document.querySelector('#scopeTitleKeyword').value.trim();
+      const time = document.querySelector('#scopeTimeOptions .scope-filter-chip.active')?.textContent.trim();
+      const tags = [...document.querySelectorAll('#scopeTagOptions .scope-filter-chip.active')].map(item => item.textContent.trim());
+      if (keyword) labels.push(`标题：${keyword}`);
+      if (time && time !== '不限') labels.push(time);
+      labels.push(...tags);
+      return labels;
+    }
+
+    function updateScopeSummary() {
+      const summary = document.querySelector('#scopeSummary');
+      const confirm = document.querySelector('#scopeConfirm');
+      if (scopeMode === 'notes') {
+        summary.textContent = `已选择 ${selectedScopeNoteIds.length} 篇笔记`;
+        confirm.disabled = selectedScopeNoteIds.length === 0;
+      } else {
+        const labels = selectedFilterLabels();
+        summary.textContent = labels.length ? `已设置 ${labels.length} 个筛选条件` : '未设置条件，将检索全部内容';
+        confirm.disabled = false;
+      }
+    }
+
+    document.querySelector('#enterButton').addEventListener('click', () => {
+      landing.classList.add('hidden');
+      notes.classList.remove('hidden');
+      sideScrim.classList.remove('hidden');
+      profileDrawer.classList.remove('hidden');
+      drawerHandle.classList.remove('hidden');
+      setDrawer(false);
+      window.scrollTo(0, 0);
+    });
+
+    document.querySelector('#backButton').addEventListener('click', () => setDrawer(true));
+    drawerHandle.addEventListener('click', () => setDrawer(!profileDrawer.classList.contains('open')));
+    sideScrim.addEventListener('click', () => setDrawer(false));
+    document.querySelectorAll('.drawer-nav-button').forEach(button => button.addEventListener('click', () => showFeaturePage(button.dataset.featurePage)));
+    document.querySelectorAll('.feature-back').forEach(button => button.addEventListener('click', showNotesPage));
+    document.querySelector('#prevMonth').addEventListener('click',()=>{calendarMonth.setMonth(calendarMonth.getMonth()-1);selectedDate=dateKey(calendarMonth);renderCalendar();});
+    document.querySelector('#nextMonth').addEventListener('click',()=>{calendarMonth.setMonth(calendarMonth.getMonth()+1);selectedDate=dateKey(calendarMonth);renderCalendar();});
+    document.querySelector('#timelineFilter').addEventListener('change',renderTimeline);
+    document.querySelector('#addMemory').addEventListener('click',()=>openMemoryModal());
+    document.querySelector('#cancelMemory').addEventListener('click',()=>document.querySelector('#profileModal').classList.add('hidden'));
+    document.querySelector('#profileForm').addEventListener('submit',event=>{event.preventDefault();const id=Number(document.querySelector('#memoryId').value),category=document.querySelector('#memoryCategory').value,content=document.querySelector('#memoryContent').value.trim();if(id){const memory=memories.find(item=>item.id===id);memory.category=category;memory.content=content;memory.origin='手动修改';}else memories.push({id:Date.now(),category,content,origin:'手动添加'});document.querySelector('#profileModal').classList.add('hidden');renderProfile();showToast(id?'记忆已更新':'已记住');});
+    document.querySelector('#profileSwitch').addEventListener('click',event=>{event.currentTarget.classList.toggle('off');showToast(event.currentTarget.classList.contains('off')?'User Profile 已关闭':'User Profile 已开启');});
+    document.querySelector('#detailBack').addEventListener('click',()=>detailReturnPage==='notes'?showNotesPage():showFeaturePage(detailReturnPage));
+    document.querySelector('#exitDiff').addEventListener('click',()=>{document.querySelector('#diffBanner').classList.add('hidden');document.querySelector('#diffContent').classList.add('hidden');document.querySelector('#detailCopy').classList.remove('hidden');});
+    document.querySelectorAll('.note-card[data-note]').forEach(card=>card.addEventListener('click',event=>{if(event.target.closest('.note-more'))return;openNote(card.dataset.note,false,'notes');}));
+
+    document.querySelectorAll('.stat-card').forEach(button => {
+      button.addEventListener('click', () => {
+        document.querySelectorAll('.stat-card').forEach(item => item.classList.remove('active'));
+        button.classList.add('active');
+        const filter = button.dataset.filter;
+        const cards = [...document.querySelectorAll('.note-card')];
+        cards.forEach(card => card.classList.toggle('hidden', filter !== 'all' && card.dataset.type !== filter));
+        const visible = cards.filter(card => !card.classList.contains('hidden')).length;
+        document.querySelector('#listCount').textContent = `(${filter === 'all' ? 12 : visible})`;
+      });
+    });
+
+    document.querySelector('#assistantButton').addEventListener('click', () => {
+      if (!overlay.classList.contains('hidden') && assistantView === 'entry') {
+        overlay.classList.add('hidden');
+        return;
+      }
+      showAssistantView('entry');
+      overlay.classList.remove('hidden');
+    });
+    document.querySelector('#closeAssistant').addEventListener('click', () => overlay.classList.add('hidden'));
+    document.querySelector('#closeAssistantEntry').addEventListener('click', () => overlay.classList.add('hidden'));
+    overlay.addEventListener('click', event => { if (event.target === overlay) overlay.classList.add('hidden'); });
+    document.querySelector('#generalQaEntry').addEventListener('click', () => showAssistantView('general'));
+    document.querySelector('#topicQaEntry').addEventListener('click', () => showAssistantView('topicList'));
+    document.querySelector('#newTopicButton').addEventListener('click', () => {
+      resetTopicForm(); showAssistantView('topicCreate'); setTimeout(() => document.querySelector('#topicNameInput').focus(), 50);
+    });
+    assistantBack.addEventListener('click', () => {
+      if (assistantView === 'general' || assistantView === 'topicList') showAssistantView('entry');
+      else if (assistantView === 'topicCreate' || assistantView === 'topicChat') showAssistantView('topicList');
+    });
+    newSessionButton.addEventListener('click', () => {
+      if (assistantView === 'topicChat') {
+        resetTopicChatFeed();
+        showToast('已在当前专题中新建会话');
+      } else {
+        showToast('已新建通用会话');
+      }
+    });
+
+    document.querySelector('#topicNameInput').addEventListener('input', event => {
+      document.querySelector('#topicNameCount').textContent = `${event.target.value.length}/30`; validateTopicForm();
+    });
+    document.querySelector('#topicTagSearch').addEventListener('input', event => renderTopicTagResults(event.target.value));
+    document.querySelector('#topicTagSearch').addEventListener('focus', event => renderTopicTagResults(event.target.value));
+    document.querySelector('#createTopicSubmit').addEventListener('click', () => {
+      const name = document.querySelector('#topicNameInput').value.trim();
+      if (!name || !selectedTopicTagIds.length) return;
+      const topic = {id:`topic-${Date.now()}`, name, tags:selectedTopicTagIds.map(id => topicTagCatalog.find(tag => tag.id === id).name)};
+      investmentTopics.unshift(topic); renderTopicList(); showAssistantView('topicChat', topic); showToast('专题已创建');
+    });
+
+    bindSuggestionButtons();
+    assistantToolbar.addEventListener('click', event => {
+      const button = event.target.closest('button'); if (!button) return;
+      if (button.classList.contains('topic-scope-pill')) showToast('专题范围固定，不能临时扩大');
+      else if (button.textContent.includes('检索范围')) openScopePanel();
+      else showToast(`${button.textContent}沿用现有交互`);
+    });
+    document.querySelector('#scopeClose').addEventListener('click', closeScopePanel);
+    document.querySelectorAll('[data-scope-tab]').forEach(tab => tab.addEventListener('click', () => setScopeMode(tab.dataset.scopeTab)));
+    document.querySelector('#scopeNoteSearch').addEventListener('input', event => renderScopeNotes(event.target.value));
+    document.querySelector('#scopeTitleKeyword').addEventListener('input', updateScopeSummary);
+    document.querySelectorAll('#scopeTimeOptions .scope-filter-chip').forEach(button => button.addEventListener('click', () => {
+      document.querySelectorAll('#scopeTimeOptions .scope-filter-chip').forEach(item => item.classList.remove('active'));
+      button.classList.add('active'); updateScopeSummary();
+    }));
+    document.querySelectorAll('#scopeTagOptions .scope-filter-chip').forEach(button => button.addEventListener('click', () => {
+      if (button.classList.contains('add')) { showToast('更多标签沿用标签选择器'); return; }
+      button.classList.toggle('active'); updateScopeSummary();
+    }));
+    document.querySelector('#scopeConfirm').addEventListener('click', () => {
+      const buttons = [...assistantToolbar.querySelectorAll('button')];
+      const scopeButton = buttons.find(button => button.textContent.includes('检索范围'));
+      if (scopeButton) {
+        if (scopeMode === 'notes') scopeButton.textContent = `检索范围：指定${selectedScopeNoteIds.length}篇`;
+        else {
+          const labels = selectedFilterLabels();
+          scopeButton.textContent = labels.length ? `检索范围：${labels[0]}${labels.length>1?'…':''}` : '检索范围：全部内容';
+        }
+      }
+      closeScopePanel(); showToast('检索范围已更新');
+    });
+
+    document.querySelector('#searchButton').addEventListener('click', () => showToast('搜索入口样式已保留'));
+    document.querySelector('#filterButton').addEventListener('click', () => showToast('筛选入口样式已保留'));
+    document.querySelector('#recordButton').addEventListener('click', () => showToast('开始录音'));
+    document.querySelector('#textButton').addEventListener('click', () => showToast('新建文字笔记'));
+    document.querySelector('#sendButton').addEventListener('click', () => {
+      const input = document.querySelector('#assistantInput');
+      const query = input.value.trim();
+      if (!query) { showToast('请先输入问题'); return; }
+      if (assistantView === 'topicChat') {
+        simulateTopicMultiRole(query);
+        input.value = '';
+      } else {
+        showToast('问题已发送');
+      }
+    });
+
+    document.querySelectorAll('[data-total-notes]').forEach(node=>node.textContent='12');
+    document.querySelectorAll('[data-active-days]').forEach(node=>node.textContent=Object.keys(eventCounts).length);
+    document.querySelectorAll('[data-streak]').forEach(node=>node.textContent=currentStreak());
+    renderHeatmap('drawerHeatmap');
+    renderHeatmap('calendarHeatmap');
+    renderCalendar();
+    renderProfile();
+    renderTimeline();
+    renderTopicList();
+    renderTopicTagResults();
+    showAssistantView('entry');
+  </script>
+</body>
+</html>

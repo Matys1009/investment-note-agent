@@ -1,0 +1,56 @@
+.DS_Store
+AGENTS.md
+node_modules
+/dist
+coverage
+.nyc_output
+eslint-report.json
+.scannerwork
+test-results/
+playwright-report/
+screenshot.mjs
+natapp_screenshot.png
+
+# local env files
+.env.local
+.env.*.local
+
+# generated local config (rendered from etc/config.json.tpl)
+etc/config.json
+
+# Log files
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Editor directories and files
+.idea
+.vscode
+.claude
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+web-demo.tar.gz
+
+logs
+server/dist
+web/dist
+web/dist-evaluation
+storage/
+test/txt
+test/server/tmp-local-import*/
+docker-build.sh
+
+# Private runtime data and release output
+.env
+.env.*
+!.env.example
+*.log
+*.pem
+*.key
+etc/config.json.*.tmp
+memory-summarization-request.json
+release/

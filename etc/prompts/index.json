@@ -1,0 +1,89 @@
+{
+  "prompts": [
+    {
+      "id": "assistant-answer-note-metadata",
+      "description": "从助手回答中提取投资笔记的标题和标签。",
+      "path": "etc/prompts/assistant-answer-note-metadata-prompt.md"
+    },
+    {
+      "id": "chat-session-topic-extractor",
+      "description": "为完整聊天会话生成主题标题，并将问答轮次归纳为语义主题。",
+      "path": "etc/prompts/chat-session-topic-extractor-prompt.md"
+    },
+    {
+      "id": "knowledge-base-qa",
+      "description": "基于个人笔记、历史对话、用户画像和可选金融 Skill 生成知识库问答。",
+      "path": "etc/prompts/knowledge-base-qa-prompt.md"
+    },
+    {
+      "id": "query-planning",
+      "description": "根据用户问题和笔记范围生成知识库、笔记事件及历史对话查询计划。",
+      "path": "etc/prompts/query-planning-prompt.md"
+    },
+    {
+      "id": "realtime-memory-extractor",
+      "description": "从当前问题和近期对话中识别需要实时新增、更新或删除的长期记忆。",
+      "path": "etc/prompts/realtime-memory-extractor-prompt.md"
+    },
+    {
+      "id": "user-profile-summarizer",
+      "description": "结合记忆条目和近期对话整理及修正长期用户画像。",
+      "path": "etc/prompts/user-profile-summarizer-prompt.md"
+    },
+    {
+      "id": "voice-note-polish",
+      "description": "将语音转写内容整理为结构化投资笔记，并生成标题和标签。",
+      "path": "etc/prompts/voice-note-polish-prompt.md"
+    },
+    {
+      "id": "topic-direct-answer",
+      "description": "在投资专题中直接回答简单事实、内容定位、数量和简短总结问题。",
+      "path": "etc/prompts/topic-direct-answer-prompt.md"
+    },
+    {
+      "id": "topic-financial-skill-card",
+      "description": "按照用户显式选择的金融 Skill 框架生成独立专题分析卡片。",
+      "path": "etc/prompts/topic-financial-skill-card-prompt.md"
+    },
+    {
+      "id": "topic-role-contrarian-investor",
+      "description": "寻找基本面与预期、估值或拥挤度的错位，并排查价值陷阱。",
+      "path": "etc/prompts/topic-role-contrarian-investor-prompt.md"
+    },
+    {
+      "id": "topic-role-financial-report-analyst",
+      "description": "通过财务报表、分部经营、订单与指引检验业绩兑现质量。",
+      "path": "etc/prompts/topic-role-financial-report-analyst-prompt.md"
+    },
+    {
+      "id": "topic-role-industry-strategist",
+      "description": "从产业阶段、供需斜率、资本开支和价值链结构研判产业机会。",
+      "path": "etc/prompts/topic-role-industry-strategist-prompt.md"
+    },
+    {
+      "id": "topic-role-router",
+      "description": "判断专题问题应直接回答还是选择多个内置角色并行分析。",
+      "path": "etc/prompts/topic-role-router-prompt.md"
+    },
+    {
+      "id": "topic-role-short-term-trader",
+      "description": "从价格、成交、资金、板块广度和催化判断短期趋势与轮动。",
+      "path": "etc/prompts/topic-role-short-term-trader-prompt.md"
+    },
+    {
+      "id": "topic-role-signal-chief",
+      "description": "用政策、产业、事件和资金四层信号判断投资主线状态。",
+      "path": "etc/prompts/topic-role-signal-chief-prompt.md"
+    },
+    {
+      "id": "topic-role-valuation-analyst",
+      "description": "选择适用估值口径，评估隐含预期、历史水位和安全边际。",
+      "path": "etc/prompts/topic-role-valuation-analyst-prompt.md"
+    },
+    {
+      "id": "topic-synthesis",
+      "description": "综合原始专题资料与各角色分析卡片，生成唯一最终回答。",
+      "path": "etc/prompts/topic-synthesis-prompt.md"
+    }
+  ]
+}

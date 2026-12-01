@@ -1,0 +1,120 @@
+{
+  "server": {
+    "host": "127.0.0.1",
+    "port": 3000,
+    "nodeEnv": "test"
+  },
+  "database": {
+    "url": "./storage/app.db"
+  },
+  "storage": {
+    "root": "./storage"
+  },
+  "web": {
+    "apiBaseUrl": "http://127.0.0.1:3000/api",
+    "devHost": "127.0.0.1",
+    "devPort": 5173,
+    "https": false
+  },
+  "ai": {
+    "llms": [
+      {
+        "purpose": "generation",
+        "provider": "mock",
+        "baseUrl": "",
+        "apiKey": "",
+        "model": "mock-llm",
+        "timeoutMs": 10000,
+        "enableThinkingForward": false
+      },
+      {
+        "purpose": "evaluation",
+        "provider": "mock",
+        "baseUrl": "",
+        "apiKey": "",
+        "model": "mock-llm",
+        "timeoutMs": 10000,
+        "enableThinkingForward": false
+      },
+      {
+        "purpose": "query-planning",
+        "provider": "mock",
+        "baseUrl": "",
+        "apiKey": "",
+        "model": "mock-llm",
+        "timeoutMs": 10000,
+        "enableThinkingForward": false
+      }
+    ],
+    "embedding": {
+      "provider": "mock",
+      "baseUrl": "",
+      "apiKey": "",
+      "model": "mock-embedding",
+      "timeoutMs": 10000,
+      "batchSize": 16,
+      "dimensions": 128
+    },
+    "reranker": {
+      "provider": "mock",
+      "baseUrl": "",
+      "apiKey": "",
+      "model": "mock-reranker",
+      "timeoutMs": 10000,
+      "topN": 10,
+      "minNoteRelevanceScore": 0.45,
+      "minChunkRelevanceScore": 0.3
+    },
+    "asr": {
+      "provider": "mock",
+      "baseUrl": "",
+      "apiKey": "",
+      "model": "mock-asr",
+      "sampleRate": 16000,
+      "audioFormat": "pcm",
+      "maxSessionSeconds": 3600
+    },
+    "llmModelCatalog": {
+      "modelIds": [],
+      "deepseek": {
+        "baseUrl": "",
+        "apiKey": ""
+      },
+      "qwen": {
+        "baseUrl": "",
+        "apiKey": ""
+      }
+    }
+  },
+  "retrieval": {
+    "keywordTopK": 30,
+    "vectorTopK": 30,
+    "fusionTopK": 30,
+    "finalTopK": 10,
+    "maxChunksPerNote": 4,
+    "rrfK": 60,
+    "candidateNoteLimit": 500,
+    "maxVectorDistance": 1.1
+  },
+  "chatArchiveRetrieval": {
+    "rerankEnabled": true,
+    "minTopicRelevanceScore": 0.4,
+    "keywordTopK": 30,
+    "topicVectorTopK": 30,
+    "summaryVectorTopK": 30,
+    "fusionTopK": 30,
+    "finalTopK": 10,
+    "rrfK": 60,
+    "candidateTopicLimit": 500,
+    "defaultLookbackDays": 7,
+    "maxVectorDistance": 1.1
+  },
+  "memory": {
+    "summarizationIntervalSessions": 20
+  },
+  "offlineLlmQueue": {
+    "concurrency": 1,
+    "minIntervalMs": 0,
+    "maxQueueSize": 1000
+  }
+}

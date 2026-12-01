@@ -1,0 +1,1123 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>投资笔记｜产品逻辑补全评审</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --ink: #18212f;
+      --muted: #657084;
+      --line: #dfe4ea;
+      --brand: #b51f29;
+      --brand-dark: #86151d;
+      --brand-soft: #fff0f1;
+      --green: #147d64;
+      --green-soft: #e9f7f2;
+      --amber: #9b5c08;
+      --amber-soft: #fff7e6;
+      --blue: #315fbd;
+      --blue-soft: #eef4ff;
+      --shadow: 0 12px 32px rgba(20, 30, 50, .07);
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      color: var(--ink);
+      background:
+        radial-gradient(circle at top right, rgba(181, 31, 41, .08), transparent 28rem),
+        var(--bg);
+      font: 14px/1.65 -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+        "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    }
+
+    button, textarea, input { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 28px;
+      background: rgba(255, 255, 255, .92);
+      border-bottom: 1px solid rgba(223, 228, 234, .9);
+      backdrop-filter: blur(14px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-weight: 760;
+      letter-spacing: .01em;
+    }
+
+    .brand-mark {
+      width: 29px;
+      height: 29px;
+      display: grid;
+      place-items: center;
+      color: white;
+      border-radius: 8px;
+      background: var(--brand);
+      box-shadow: 0 6px 14px rgba(181, 31, 41, .24);
+      font-size: 13px;
+    }
+
+    .top-actions { display: flex; gap: 8px; }
+
+    .btn {
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      padding: 7px 12px;
+      color: #354052;
+      background: white;
+      transition: .18s ease;
+    }
+
+    .btn:hover {
+      border-color: #b8c0ca;
+      transform: translateY(-1px);
+    }
+
+    .btn.primary {
+      color: white;
+      border-color: var(--brand);
+      background: var(--brand);
+    }
+
+    .btn.primary:hover { background: var(--brand-dark); }
+
+    .layout {
+      width: min(1440px, calc(100% - 40px));
+      margin: 30px auto 80px;
+      display: grid;
+      grid-template-columns: 260px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 82px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, .88);
+      box-shadow: var(--shadow);
+    }
+
+    .sidebar h2 {
+      margin: 0 0 4px;
+      font-size: 14px;
+    }
+
+    .sidebar .sub {
+      margin-bottom: 15px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .progress-track {
+      height: 7px;
+      overflow: hidden;
+      margin-bottom: 16px;
+      border-radius: 99px;
+      background: #e9edf1;
+    }
+
+    .progress-bar {
+      width: 0;
+      height: 100%;
+      border-radius: inherit;
+      background: linear-gradient(90deg, var(--brand), #e1535c);
+      transition: width .25s ease;
+    }
+
+    .nav {
+      display: grid;
+      gap: 5px;
+    }
+
+    .nav a {
+      display: grid;
+      grid-template-columns: 25px 1fr 8px;
+      gap: 7px;
+      align-items: center;
+      padding: 8px 9px;
+      color: #4e596a;
+      text-decoration: none;
+      border-radius: 9px;
+      line-height: 1.35;
+    }
+
+    .nav a:hover { background: #f2f4f7; }
+    .nav .num {
+      display: grid;
+      place-items: center;
+      width: 22px;
+      height: 22px;
+      color: var(--brand);
+      border-radius: 7px;
+      background: var(--brand-soft);
+      font-weight: 750;
+      font-size: 11px;
+    }
+
+    .nav .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #c9cfd7;
+    }
+
+    .nav a[data-state="approved"] .dot { background: var(--green); }
+    .nav a[data-state="changes"] .dot { background: var(--amber); }
+    .nav a[data-state="deferred"] .dot { background: var(--blue); }
+
+    .sidebar-note {
+      margin: 17px 0 0;
+      padding-top: 14px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .main { min-width: 0; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 30px 32px;
+      margin-bottom: 20px;
+      color: white;
+      border-radius: 18px;
+      background: linear-gradient(125deg, #661018, #b51f29 62%, #d44951);
+      box-shadow: 0 18px 38px rgba(98, 15, 23, .2);
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      top: -110px;
+      right: -90px;
+      width: 310px;
+      height: 310px;
+      border: 54px solid rgba(255, 255, 255, .08);
+      border-radius: 50%;
+    }
+
+    .eyebrow {
+      position: relative;
+      z-index: 1;
+      margin-bottom: 9px;
+      color: rgba(255, 255, 255, .72);
+      font-size: 12px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 10px;
+      font-size: clamp(24px, 3vw, 36px);
+      line-height: 1.25;
+      letter-spacing: -.02em;
+    }
+
+    .hero p {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+      margin: 0;
+      color: rgba(255, 255, 255, .82);
+      font-size: 15px;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin: 18px 0 24px;
+    }
+
+    .metric {
+      padding: 15px 17px;
+      border: 1px solid var(--line);
+      border-radius: 13px;
+      background: white;
+    }
+
+    .metric strong {
+      display: block;
+      margin-bottom: 2px;
+      font-size: 25px;
+      line-height: 1.2;
+    }
+
+    .metric span { color: var(--muted); font-size: 12px; }
+
+    .decision-card {
+      scroll-margin-top: 82px;
+      margin-bottom: 18px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+      box-shadow: var(--shadow);
+    }
+
+    .decision-head {
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) auto;
+      gap: 15px;
+      align-items: center;
+      padding: 21px 23px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .decision-number {
+      width: 42px;
+      height: 42px;
+      display: grid;
+      place-items: center;
+      color: white;
+      border-radius: 12px;
+      background: var(--brand);
+      font-size: 16px;
+      font-weight: 780;
+    }
+
+    .decision-title h2 {
+      margin: 0 0 3px;
+      font-size: 20px;
+      line-height: 1.35;
+    }
+
+    .decision-title p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .status-select {
+      min-width: 112px;
+      padding: 8px 29px 8px 10px;
+      color: #4f5a6a;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      outline: 0;
+      background: #f8fafb;
+    }
+
+    .decision-body { padding: 22px 23px 0; }
+
+    .solution-banner {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 10px;
+      align-items: start;
+      padding: 13px 15px;
+      margin-bottom: 18px;
+      color: #662026;
+      border: 1px solid #f3c9cc;
+      border-radius: 11px;
+      background: var(--brand-soft);
+    }
+
+    .solution-banner strong { white-space: nowrap; }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(280px, .8fr);
+      gap: 18px;
+    }
+
+    .section {
+      padding: 16px 17px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fbfcfd;
+    }
+
+    .section + .section { margin-top: 12px; }
+
+    .section h3 {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 0 0 10px;
+      font-size: 14px;
+    }
+
+    .section h3::before {
+      content: "";
+      width: 4px;
+      height: 15px;
+      border-radius: 5px;
+      background: var(--brand);
+    }
+
+    ul, ol { margin: 0; padding-left: 20px; }
+    li + li { margin-top: 6px; }
+    li::marker { color: #8d98a8; }
+    code {
+      padding: 2px 5px;
+      color: #8d1720;
+      border-radius: 5px;
+      background: #f6ecee;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: .9em;
+    }
+
+    .rule-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+
+    .rule-table th, .rule-table td {
+      padding: 9px 8px;
+      text-align: left;
+      vertical-align: top;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .rule-table th {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+    }
+
+    .rule-table tr:last-child td { border-bottom: 0; }
+
+    .acceptance {
+      padding: 14px 16px;
+      color: #24513f;
+      border: 1px solid #cae9de;
+      border-radius: 12px;
+      background: var(--green-soft);
+    }
+
+    .acceptance h3 {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: 14px;
+    }
+
+    .acceptance ul { padding-left: 19px; }
+
+    .review {
+      margin-top: 22px;
+      padding: 18px 23px 21px;
+      border-top: 1px solid var(--line);
+      background: #fafbfc;
+    }
+
+    .review-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 9px;
+    }
+
+    .review-head strong { font-size: 14px; }
+    .save-state {
+      color: var(--muted);
+      font-size: 11px;
+      opacity: 0;
+      transition: opacity .2s;
+    }
+
+    .save-state.show { opacity: 1; }
+
+    textarea {
+      width: 100%;
+      min-height: 94px;
+      resize: vertical;
+      padding: 12px 13px;
+      color: var(--ink);
+      border: 1px solid #ccd3dc;
+      border-radius: 10px;
+      outline: none;
+      background: white;
+      transition: border .15s, box-shadow .15s;
+    }
+
+    textarea:focus {
+      border-color: #c45b62;
+      box-shadow: 0 0 0 3px rgba(181, 31, 41, .09);
+    }
+
+    .review-tip {
+      margin-top: 7px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .footer-note {
+      padding: 20px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      right: 22px;
+      bottom: 22px;
+      z-index: 50;
+      padding: 11px 15px;
+      color: white;
+      border-radius: 9px;
+      background: #263142;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, .18);
+      transform: translateY(20px);
+      opacity: 0;
+      pointer-events: none;
+      transition: .22s ease;
+    }
+
+    .toast.show { transform: translateY(0); opacity: 1; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      place-items: center;
+      padding: 20px;
+      background: rgba(17, 25, 38, .48);
+      backdrop-filter: blur(5px);
+    }
+
+    .modal.show { display: grid; }
+    .modal-box {
+      width: min(720px, 100%);
+      max-height: 82vh;
+      overflow: auto;
+      padding: 22px;
+      border-radius: 15px;
+      background: white;
+      box-shadow: 0 22px 70px rgba(0, 0, 0, .22);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 15px;
+    }
+
+    .modal-head h2 { margin: 0; font-size: 18px; }
+    .close {
+      width: 32px;
+      height: 32px;
+      border: 0;
+      border-radius: 8px;
+      background: #f1f3f5;
+    }
+
+    .modal textarea { min-height: 360px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    @media (max-width: 980px) {
+      .layout { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .nav { grid-template-columns: repeat(2, 1fr); }
+      .content-grid { grid-template-columns: 1fr; }
+      .summary-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 640px) {
+      .topbar { height: auto; min-height: 58px; padding: 10px 14px; }
+      .brand span:last-child { display: none; }
+      .top-actions .btn:first-child { display: none; }
+      .layout { width: calc(100% - 20px); margin-top: 14px; }
+      .hero { padding: 24px 21px; }
+      .summary-grid { grid-template-columns: 1fr 1fr; }
+      .decision-head {
+        grid-template-columns: 38px minmax(0, 1fr);
+        padding: 17px;
+      }
+      .decision-number { width: 37px; height: 37px; }
+      .status-select { grid-column: 1 / -1; width: 100%; }
+      .decision-body { padding: 17px 17px 0; }
+      .review { padding: 17px; }
+      .solution-banner { grid-template-columns: 1fr; }
+      .nav { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">投</span>
+      <span>投资笔记 · 产品逻辑补全评审</span>
+    </div>
+    <div class="top-actions">
+      <button class="btn" id="importBtn">导入评审</button>
+      <button class="btn" id="exportJsonBtn">导出 JSON</button>
+      <button class="btn primary" id="exportMdBtn">导出评审意见</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>评审进度</h2>
+      <div class="sub"><span id="reviewedCount">0</span> / 10 项已给出结论</div>
+      <div class="progress-track"><div class="progress-bar" id="progressBar"></div></div>
+      <nav class="nav" id="nav"></nav>
+      <p class="sidebar-note">每条意见会自动保存在当前浏览器。状态和意见都可以反复修改。</p>
+    </aside>
+
+    <main class="main">
+      <section class="hero">
+        <div class="eyebrow">POC PRODUCT DECISION REVIEW · V1</div>
+        <h1>十项产品逻辑弥补方案</h1>
+        <p>本页把原 PRD 中未闭环的逻辑转化为可执行的默认方案。请逐条确认、修改或暂缓；后续迭代以这里记录的评审意见为准。</p>
+      </section>
+
+      <section class="summary-grid">
+        <div class="metric"><strong>10</strong><span>待闭环产品决策</span></div>
+        <div class="metric"><strong id="approvedMetric">0</strong><span>已同意</span></div>
+        <div class="metric"><strong id="changesMetric">0</strong><span>需修改</span></div>
+        <div class="metric"><strong id="commentsMetric">0</strong><span>已填写 Review</span></div>
+      </section>
+
+      <div id="decisions"></div>
+      <div class="footer-note">版本：V1 · 基于 prd.md 独立研发与测试评审结果整理</div>
+    </main>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <div class="modal" id="exportModal">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h2 id="modalTitle">导出评审意见</h2>
+        <button class="close" id="closeModal">×</button>
+      </div>
+      <textarea id="exportText"></textarea>
+      <div class="modal-actions">
+        <button class="btn" id="downloadBtn">下载文件</button>
+        <button class="btn primary" id="copyBtn">复制内容</button>
+      </div>
+    </div>
+  </div>
+
+  <input type="file" id="fileInput" accept=".json,application/json" hidden>
+
+  <script>
+    const decisions = [
+      {
+        title: "笔记完整状态机",
+        issue: "解决“保存成功”与“可被知识库召回”之间存在异步时间差的问题。",
+        proposal: "前台采用简化状态，后台保留完整处理状态；用户可以明确知道笔记是否已经可搜索、可问答。",
+        rules: [
+          ["草稿", "尚未提交；仅保存在本地或服务端草稿区，不进入知识库"],
+          ["保存中", "正文和元数据正在持久化；禁止重复提交"],
+          ["处理中", "笔记已保存，正在切分、向量化和建索引；详情可查看，但不保证能被召回"],
+          ["可检索", "全部索引步骤成功，可以用于搜索和问答"],
+          ["处理失败", "笔记正文仍可查看和编辑，但不参与语义搜索及问答；展示重试入口"]
+        ],
+        details: [
+          "文本笔记保存成功后立即进入“处理中”；语音笔记须在录音上传、转写及 AI 正文完成后，由用户确认保存。",
+          "处理任务使用笔记版本号保证幂等；同一版本重复执行不能生成重复切片。",
+          "失败任务自动重试 3 次，仍失败则转为“处理失败”，允许用户手动重试。",
+          "笔记总数包含已保存的全部笔记；列表以状态标识区分处理中和失败笔记。",
+          "POC 不提供独立草稿箱；退出未保存页面时弹出二次确认。"
+        ],
+        acceptance: [
+          "保存接口重复提交不会产生两篇笔记。",
+          "保存成功后 30 秒内进入“可检索”或明确显示“处理失败”。",
+          "索引失败不影响用户查看、编辑和再次保存正文。"
+        ]
+      },
+      {
+        title: "编辑、删除与索引同步",
+        issue: "避免编辑后新旧内容同时被召回，以及删除笔记后仍能通过知识库访问。",
+        proposal: "采用版本化重建索引和逻辑删除；仅最新有效版本允许进入检索结果。",
+        rules: [
+          ["编辑保存", "笔记版本号 +1，新版本进入处理中；旧版本在新版本可检索前继续提供召回"],
+          ["切换生效", "新版本索引全部成功后，以原子方式将检索指针切至新版本，再异步清理旧切片"],
+          ["删除", "前台立即不可见并立即退出召回；音频、正文、切片进入延迟物理删除队列"],
+          ["恢复", "POC 不提供回收站；删除前必须二次确认"],
+          ["并发编辑", "保存时校验版本号，版本冲突则提示刷新，不允许静默覆盖"]
+        ],
+        details: [
+          "删除操作首先写入 deleted 状态，所有列表、搜索、问答统一过滤该状态。",
+          "物理数据在 24 小时内清理；清理失败进入告警和重试队列。",
+          "语音笔记修改 AI 正文只重建 AI 正文索引，不修改原始转写。",
+          "编辑处理期间，详情页展示最新正文；搜索暂时可能召回上一个已生效版本，并展示“索引更新中”。"
+        ],
+        acceptance: [
+          "新版本生效后，旧版本中的独有内容不能再被召回。",
+          "删除成功后 5 秒内，列表、搜索和新问答均不可访问该笔记。",
+          "两个客户端同时编辑时，后提交方收到明确冲突提示。"
+        ]
+      },
+      {
+        title: "个人笔记与公共导入资料的归属",
+        issue: "明确约 2000 条测试资料是否属于用户、是否计数，以及能否编辑删除。",
+        proposal: "采用“个人笔记库 + 公共资料库”双来源、统一检索的模型，不为每个用户复制 2000 条数据。",
+        rules: [
+          ["个人笔记", "用户创建的文本和语音笔记；可编辑、可删除，仅本人可见"],
+          ["公共资料", "POC 预置的约 2000 条财经内容；所有 POC 用户只读共享"],
+          ["首页总数", "分别展示“我的笔记 N 篇”和“公共资料约 2000 篇”，不合并成个人笔记总数"],
+          ["默认检索", "默认同时检索个人笔记与公共资料；回答和搜索结果展示来源类型"],
+          ["个性化修改", "公共资料不可直接编辑；用户需要修改时创建一份个人副本"]
+        ],
+        details: [
+          "个人副本与原公共资料建立 source_id 关联，但作为独立个人笔记进入索引。",
+          "用户可以隐藏某篇公共资料；隐藏仅对当前用户生效，不删除公共数据。",
+          "数据权限在服务端按 user_id 和 dataset_scope 强制校验，不能依赖前端过滤。",
+          "来源筛选至少支持：全部、我的笔记、公共资料。"
+        ],
+        acceptance: [
+          "用户 A 无法通过笔记 ID、引用 ID、搜索或音频地址访问用户 B 的数据。",
+          "编辑公共资料时只允许“创建个人副本”，原资料不发生变化。",
+          "首页数量和检索结果能够清楚区分个人与公共来源。"
+        ]
+      },
+      {
+        title: "语音内容的知识库入库范围",
+        issue: "明确原始转写和 AI 润色正文中，哪些内容参与搜索、问答和引用。",
+        proposal: "原始转写与 AI 正文都入库，但作为两个独立字段；默认问答以 AI 正文为主，原始转写用于补充召回和溯源。",
+        rules: [
+          ["关键词搜索", "同时搜索标题、标签、AI 正文和原始转写"],
+          ["语义检索", "AI 正文权重 1.0，原始转写权重 0.7；结果按同一笔记聚合去重"],
+          ["问答引用", "优先引用 AI 正文；涉及原话、数字或 AI 正文缺失信息时引用原始转写"],
+          ["原文定位", "ASR 转写按句保留开始与结束时间，点击转写引用可跳转到对应音频时间点"],
+          ["用户编辑", "允许编辑标题、标签和 AI 正文；原始转写在 POC 中只读"]
+        ],
+        details: [
+          "AI 生成失败时允许用户直接以原始转写创建笔记，并可稍后重试生成。",
+          "空音频、全静音或有效转写少于 10 个字时，不触发 AI 生成，提示重新录制或手动编辑。",
+          "AI 正文必须标记为润色内容，不得伪装为逐字原话。",
+          "录音、转写和 AI 正文分别保存处理状态，局部失败不丢失已成功的数据。"
+        ],
+        acceptance: [
+          "只存在于原始转写中的关键词可以搜到对应语音笔记。",
+          "同一语音笔记的两个字段命中时，搜索结果只展示一条。",
+          "点击转写引用可从对应时间点播放，允许误差不超过 2 秒。"
+        ]
+      },
+      {
+        title: "指定笔记与筛选条件组合规则",
+        issue: "避免指定笔记、标题、时间和标签之间的关系由各端自行解释。",
+        proposal: "指定笔记和条件筛选采用互斥模式；筛选模式内部遵循“不同条件 AND、同类多值 OR”。",
+        rules: [
+          ["指定笔记模式", "仅在用户明确勾选的笔记内检索；最少 1 篇，POC 最多 20 篇"],
+          ["条件筛选模式", "在选定来源范围内先过滤，再做关键词或语义检索"],
+          ["多标签", "标签之间采用 OR；与标题、时间条件采用 AND"],
+          ["相似标题", "使用标题语义召回，不是精确关键词匹配"],
+          ["时间字段", "个人笔记按创建时间；公共资料按发布时间，缺失发布时间时使用导入时间并标注"]
+        ],
+        details: [
+          "切换模式时保留当前编辑值，但只有当前模式生效，并在确认按钮上明确显示生效范围。",
+          "用户确认指定笔记为空时，不自动转为全库，按钮禁用并提示至少选择一篇。",
+          "条件筛选结果为 0 时不扩大检索范围，直接提示当前范围无匹配资料。",
+          "所有时间计算采用用户端自然日展示，服务端统一以 UTC 存储；“近 7 天”包含当天。",
+          "检索范围默认仅对下一轮生效；用户可以开启“后续对话继续使用”。"
+        ],
+        acceptance: [
+          "指定笔记模式下，引用不得来自未指定笔记。",
+          "标签 A、B 加时间条件时，逻辑必须为（A 或 B）且满足时间。",
+          "0 条候选资料时系统不得静默切换为全库检索。"
+        ]
+      },
+      {
+        title: "RAG 无依据与资料冲突策略",
+        issue: "把“不得虚构”转化为稳定的回答策略和可测试规则。",
+        proposal: "采用四级证据结果：充分、部分、冲突、无结果；是否回答由检索阈值与生成后引用校验共同决定。",
+        rules: [
+          ["证据充分", "直接回答；事实性结论必须绑定至少一个引用"],
+          ["证据部分充分", "只回答有依据部分，并明确列出无法确认的信息"],
+          ["资料冲突", "并列呈现不同来源、发布时间和观点，不替用户擅自裁决"],
+          ["无结果", "明确说明当前范围未找到依据，并建议调整范围或关键词"],
+          ["通用常识", "默认不得作为知识库事实混入回答；如需补充，必须单列“通用分析”，且不得伪造引用"]
+        ],
+        details: [
+          "先由召回与重排分数过滤低相关片段，再由模型判断片段是否能支撑问题中的关键主张。",
+          "生成完成后执行引用校验：无引用的事实性段落应删除、降级为不确定表述或重新生成。",
+          "Skill 只能改变分析框架和输出结构，不能降低证据标准或凭空增加事实。",
+          "阈值通过 QA 测试集校准，不在 PRD 固定具体模型分数，避免更换模型后失效。"
+        ],
+        acceptance: [
+          "无依据测试集拒答准确率不低于 90%。",
+          "回答中的引用正确率不低于 95%，引用内容确实支持对应结论。",
+          "冲突样例必须展示至少两个冲突来源，不得只保留其中一种观点。"
+        ]
+      },
+      {
+        title: "引用快照与跳转规则",
+        issue: "处理笔记编辑、删除后，历史回答中的引用是否还能被理解和追溯。",
+        proposal: "问答生成时保存最小引用快照；历史回答优先展示当时证据，同时提供当前笔记入口。",
+        rules: [
+          ["引用编号", "一轮回答内按首次出现顺序编号；同一笔记不同片段可以使用不同编号"],
+          ["引用快照", "保存笔记 ID、版本号、片段文本、原文位置、标题和生成时间"],
+          ["点击引用", "先展示引用片段浮层，再允许进入完整笔记详情"],
+          ["笔记已更新", "历史快照继续可见，并提示“原笔记已更新”，可跳转查看当前版本"],
+          ["笔记已删除", "个人笔记正文不可继续进入详情；历史回答仅保留必要片段，并标记来源已删除"]
+        ],
+        details: [
+          "公共资料引用保留来源名称、发布时间和原文位置；存在合法原始链接时允许跳转。",
+          "语音原始转写引用额外保存音频时间戳；AI 正文引用保存段落定位。",
+          "引用浮层必须明确区分“回答时快照”和“当前内容”，避免用户误认为两者相同。",
+          "引用快照只保存支撑回答的最小片段，不复制整篇笔记。"
+        ],
+        acceptance: [
+          "编辑笔记后，历史回答仍能展示生成当时引用的文本。",
+          "引用编号、片段和回答中的标记一一对应，不允许串号。",
+          "点击语音引用可定位原始转写，并支持跳转对应音频位置。"
+        ]
+      },
+      {
+        title: "多轮会话、范围与 Skill 继承",
+        issue: "明确下一轮是否携带上下文、检索范围和投资分析视角。",
+        proposal: "支持轻量多轮对话；会话上下文默认继承，检索范围按用户选择决定是否持续，Skill 默认持续到取消。",
+        rules: [
+          ["对话上下文", "保留同一会话最近 10 轮，用于理解“这家公司”“上一份资料”等指代"],
+          ["检索范围", "默认仅下一轮生效；用户开启“后续对话继续使用”后持续生效，并在输入框上方常驻展示"],
+          ["Skill", "选择后从下一轮开始持续生效，直至用户取消或切换；每轮只允许一个"],
+          ["新建会话", "清空历史上下文、指定笔记、条件筛选和 Skill，恢复全库检索"],
+          ["修改范围", "只影响后续问题，不回溯重算历史回答"]
+        ],
+        details: [
+          "每条助手回答保存当轮实际使用的范围、Skill 和引用，历史记录可查看但不可改写。",
+          "多轮追问仍需重新检索，不能只依赖上轮生成文本作为事实依据。",
+          "指代不明确时先追问，不应猜测对应公司或材料。",
+          "POC 保存最近 20 个会话；暂不支持会话分享和跨用户协作。"
+        ],
+        acceptance: [
+          "历史回答可以查看当轮使用的 Skill 和检索范围。",
+          "关闭持续范围后，下一轮恢复全部知识库检索。",
+          "新会话不得继承上一会话的私有范围或 Skill。"
+        ]
+      },
+      {
+        title: "搜索融合、排序与展示",
+        issue: "定义关键词搜索与语义搜索如何合并，确保结果稳定且可解释。",
+        proposal: "采用关键词召回与向量召回双路并行、重排后按笔记聚合；结果展示最相关命中片段。",
+        rules: [
+          ["关键词召回", "标题和标签权重高于正文；支持股票代码、英文缩写和精确短语"],
+          ["语义召回", "从正文、AI 正文和原始转写召回候选切片"],
+          ["融合排序", "双路结果使用统一重排模型排序；同一笔记多个片段只展示一条结果"],
+          ["命中展示", "显示标题、来源类型、时间、最相关摘要及关键词高亮"],
+          ["空查询", "不执行搜索，展示最近更新笔记和搜索历史"]
+        ],
+        details: [
+          "默认返回 Top 20，首屏 10 条；继续滚动加载下一页。",
+          "完全相同标题不去重，以笔记 ID 区分；列表补充类型与时间帮助识别。",
+          "已删除、无权限、处理中和处理失败的笔记不进入语义结果。",
+          "搜索历史按账号保存最近 20 条，支持单条删除和全部清空；退出登录后本地不保留明文记录。",
+          "超长查询截断到 500 字并提示用户，特殊字符按普通文本处理。"
+        ],
+        acceptance: [
+          "语义测试集不少于 30 组，目标笔记 Top-5 命中率不低于 85%。",
+          "精确标题、标签和股票代码查询时，正确笔记应进入 Top-3。",
+          "搜索结果不能出现重复笔记、已删除笔记或其他用户笔记。"
+        ]
+      },
+      {
+        title: "量化验收指标",
+        issue: "把“能够使用”“明显差异”等主观描述变成研发、算法和测试共同认可的通过线。",
+        proposal: "POC 按功能一致性、检索质量、问答质量、语音能力、性能和安全六类指标验收。",
+        rules: [
+          ["索引时效", "95% 文本笔记保存后 30 秒内可检索；编辑后 30 秒内新版本生效"],
+          ["搜索质量", "不少于 30 组语义测试，Top-5 命中率 ≥ 85%；关键词精确测试 Top-3 ≥ 95%"],
+          ["RAG 质量", "不少于 50 组 QA；引用正确率 ≥ 95%，有答案问题回答相关率 ≥ 85%，无依据拒答准确率 ≥ 90%"],
+          ["语音能力", "3–5 条不足以验收，提升到至少 20 条金融场景样例；关键金融实体准确率 ≥ 90%"],
+          ["响应性能", "搜索 P95 ≤ 2 秒；问答 3 秒内出现首个有效反馈；短音频结束后 3 秒内展示结果或处理状态"],
+          ["权限安全", "跨用户笔记、引用、音频和搜索结果越权用例通过率 100%"]
+        ],
+        details: [
+          "测试集在验收前冻结，覆盖股票、行业、宏观、研报、语音和无答案问题。",
+          "Skill 差异不再用“明显”判定：预先定义 5 个框架要素，同一测试问题启用 Skill 后至少命中 3 个，未启用时不强制。",
+          "1 小时录音按“能够完整录制、上传、恢复和进入异步处理”验收，不要求 3 秒内生成完整笔记。",
+          "POC 并发基线建议为 20 个在线用户、5 路同时问答；若真实演示规模不同需在评审中修改。",
+          "所有指标记录模型、Embedding、重排版本，版本变化后重新执行质量测试。"
+        ],
+        acceptance: [
+          "测试报告必须给出样本数、通过数、失败用例及实际指标，不能只写功能通过。",
+          "任一权限隔离用例失败即阻断验收。",
+          "核心指标未达标时须记录降级范围和明确的后续修复责任人。"
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = "investment-note-product-review-v1";
+    const stateLabels = {
+      pending: "待评审",
+      approved: "同意方案",
+      changes: "需要修改",
+      deferred: "POC 暂缓"
+    };
+    let reviewState = loadState();
+    let exportType = "md";
+
+    function safeText(value) {
+      return String(value ?? "").replace(/[&<>"']/g, char => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+      }[char]));
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return {};
+        return JSON.parse(raw);
+      } catch {
+        return {};
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(reviewState));
+      updateMetrics();
+    }
+
+    function decisionTemplate(item, index) {
+      const id = `decision-${index + 1}`;
+      const saved = reviewState[id] || { status: "pending", comment: "" };
+      const rows = item.rules.map(row => `
+        <tr><td><strong>${safeText(row[0])}</strong></td><td>${safeText(row[1])}</td></tr>
+      `).join("");
+      return `
+        <article class="decision-card" id="${id}">
+          <header class="decision-head">
+            <div class="decision-number">${String(index + 1).padStart(2, "0")}</div>
+            <div class="decision-title">
+              <h2>${safeText(item.title)}</h2>
+              <p>${safeText(item.issue)}</p>
+            </div>
+            <select class="status-select" data-id="${id}" aria-label="${safeText(item.title)}评审状态">
+              ${Object.entries(stateLabels).map(([value, label]) =>
+                `<option value="${value}" ${saved.status === value ? "selected" : ""}>${label}</option>`
+              ).join("")}
+            </select>
+          </header>
+          <div class="decision-body">
+            <div class="solution-banner"><strong>推荐决策</strong><span>${safeText(item.proposal)}</span></div>
+            <div class="content-grid">
+              <div>
+                <section class="section">
+                  <h3>核心规则</h3>
+                  <table class="rule-table"><tbody>${rows}</tbody></table>
+                </section>
+                <section class="section">
+                  <h3>补充实现约束</h3>
+                  <ul>${item.details.map(text => `<li>${safeText(text)}</li>`).join("")}</ul>
+                </section>
+              </div>
+              <div>
+                <section class="acceptance">
+                  <h3>建议验收口径</h3>
+                  <ul>${item.acceptance.map(text => `<li>${safeText(text)}</li>`).join("")}</ul>
+                </section>
+              </div>
+            </div>
+          </div>
+          <section class="review">
+            <div class="review-head">
+              <strong>你的 Review 意见</strong>
+              <span class="save-state" id="saved-${id}">已自动保存</span>
+            </div>
+            <textarea data-id="${id}" placeholder="例如：同意；或说明需要修改的规则、阈值、范围和原因。">${safeText(saved.comment)}</textarea>
+            <div class="review-tip">建议明确写出：保留什么、修改什么、修改后的具体规则。</div>
+          </section>
+        </article>
+      `;
+    }
+
+    function render() {
+      document.querySelector("#decisions").innerHTML = decisions.map(decisionTemplate).join("");
+      document.querySelector("#nav").innerHTML = decisions.map((item, index) => {
+        const id = `decision-${index + 1}`;
+        const status = reviewState[id]?.status || "pending";
+        return `<a href="#${id}" data-nav="${id}" data-state="${status}">
+          <span class="num">${index + 1}</span><span>${safeText(item.title)}</span><span class="dot"></span>
+        </a>`;
+      }).join("");
+      bindEvents();
+      updateMetrics();
+    }
+
+    function bindEvents() {
+      document.querySelectorAll(".status-select").forEach(select => {
+        select.addEventListener("change", event => {
+          const id = event.target.dataset.id;
+          reviewState[id] = reviewState[id] || {};
+          reviewState[id].status = event.target.value;
+          reviewState[id].comment = reviewState[id].comment || "";
+          saveState();
+          document.querySelector(`[data-nav="${id}"]`).dataset.state = event.target.value;
+          showSaved(id);
+        });
+      });
+
+      document.querySelectorAll(".review textarea").forEach(textarea => {
+        let timer;
+        textarea.addEventListener("input", event => {
+          clearTimeout(timer);
+          const id = event.target.dataset.id;
+          reviewState[id] = reviewState[id] || { status: "pending" };
+          reviewState[id].comment = event.target.value;
+          timer = setTimeout(() => {
+            saveState();
+            showSaved(id);
+          }, 250);
+        });
+      });
+    }
+
+    function showSaved(id) {
+      const node = document.querySelector(`#saved-${id}`);
+      node.classList.add("show");
+      clearTimeout(node.hideTimer);
+      node.hideTimer = setTimeout(() => node.classList.remove("show"), 1300);
+    }
+
+    function updateMetrics() {
+      const values = decisions.map((_, index) => reviewState[`decision-${index + 1}`] || {
+        status: "pending", comment: ""
+      });
+      const reviewed = values.filter(item => item.status && item.status !== "pending").length;
+      const approved = values.filter(item => item.status === "approved").length;
+      const changes = values.filter(item => item.status === "changes").length;
+      const comments = values.filter(item => item.comment && item.comment.trim()).length;
+      document.querySelector("#reviewedCount").textContent = reviewed;
+      document.querySelector("#progressBar").style.width = `${reviewed * 10}%`;
+      document.querySelector("#approvedMetric").textContent = approved;
+      document.querySelector("#changesMetric").textContent = changes;
+      document.querySelector("#commentsMetric").textContent = comments;
+    }
+
+    function createMarkdown() {
+      const date = new Date().toLocaleString("zh-CN", { hour12: false });
+      const sections = decisions.map((item, index) => {
+        const record = reviewState[`decision-${index + 1}`] || { status: "pending", comment: "" };
+        return `## ${index + 1}. ${item.title}\n\n` +
+          `- 评审状态：${stateLabels[record.status || "pending"]}\n` +
+          `- Review 意见：${record.comment?.trim() || "未填写"}\n`;
+      }).join("\n");
+      return `# 投资笔记产品逻辑评审意见\n\n导出时间：${date}\n\n${sections}`;
+    }
+
+    function createJson() {
+      return JSON.stringify({
+        version: 1,
+        title: "投资笔记产品逻辑补全评审",
+        exportedAt: new Date().toISOString(),
+        reviews: decisions.map((item, index) => {
+          const id = `decision-${index + 1}`;
+          const record = reviewState[id] || { status: "pending", comment: "" };
+          return { id, title: item.title, status: record.status, comment: record.comment || "" };
+        })
+      }, null, 2);
+    }
+
+    function openExport(type) {
+      exportType = type;
+      document.querySelector("#modalTitle").textContent =
+        type === "md" ? "导出评审意见（Markdown）" : "导出评审数据（JSON）";
+      document.querySelector("#exportText").value = type === "md" ? createMarkdown() : createJson();
+      document.querySelector("#exportModal").classList.add("show");
+    }
+
+    function closeExport() {
+      document.querySelector("#exportModal").classList.remove("show");
+    }
+
+    function notify(message) {
+      const toast = document.querySelector("#toast");
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toast.timer);
+      toast.timer = setTimeout(() => toast.classList.remove("show"), 1800);
+    }
+
+    document.querySelector("#exportMdBtn").addEventListener("click", () => openExport("md"));
+    document.querySelector("#exportJsonBtn").addEventListener("click", () => openExport("json"));
+    document.querySelector("#closeModal").addEventListener("click", closeExport);
+    document.querySelector("#exportModal").addEventListener("click", event => {
+      if (event.target.id === "exportModal") closeExport();
+    });
+
+    document.querySelector("#copyBtn").addEventListener("click", async () => {
+      const text = document.querySelector("#exportText").value;
+      try {
+        await navigator.clipboard.writeText(text);
+        notify("已复制到剪贴板");
+      } catch {
+        document.querySelector("#exportText").select();
+        document.execCommand("copy");
+        notify("已复制到剪贴板");
+      }
+    });
+
+    document.querySelector("#downloadBtn").addEventListener("click", () => {
+      const text = document.querySelector("#exportText").value;
+      const extension = exportType === "md" ? "md" : "json";
+      const mime = exportType === "md" ? "text/markdown" : "application/json";
+      const blob = new Blob([text], { type: `${mime};charset=utf-8` });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `投资笔记产品评审.${extension}`;
+      link.click();
+      URL.revokeObjectURL(url);
+      notify("文件已生成");
+    });
+
+    document.querySelector("#importBtn").addEventListener("click", () => {
+      document.querySelector("#fileInput").click();
+    });
+
+    document.querySelector("#fileInput").addEventListener("change", event => {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const data = JSON.parse(reader.result);
+          if (!Array.isArray(data.reviews)) throw new Error("invalid");
+          data.reviews.forEach(item => {
+            if (!item.id || !decisions[Number(item.id.split("-")[1]) - 1]) return;
+            reviewState[item.id] = {
+              status: stateLabels[item.status] ? item.status : "pending",
+              comment: String(item.comment || "")
+            };
+          });
+          saveState();
+          render();
+          notify("评审数据已导入");
+        } catch {
+          notify("导入失败：文件格式不正确");
+        }
+        event.target.value = "";
+      };
+      reader.readAsText(file);
+    });
+
+    render();
+  </script>
+</body>
+</html>

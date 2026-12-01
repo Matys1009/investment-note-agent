@@ -1,0 +1,4 @@
+interface:
+  display_name: "PRD 格式整理"
+  short_description: "将原始需求整理为结构统一且可验收的中文 PRD 文档"
+  default_prompt: "使用 $format-prd 将这份原始需求整理为标准 PRD，保留需求本意并指出无法判断的冲突。"
