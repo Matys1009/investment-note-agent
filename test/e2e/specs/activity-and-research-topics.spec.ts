@@ -65,8 +65,8 @@ test('AC-31/SELF-111～SELF-114 成功的实际变更才生成事件，活跃概
   const current = await createNote(request, {
     title: '编辑前标题',
     contentMarkdown: '当天正文',
-    createdAt: atBeijing(today, '08:00:00'),
-    updatedAt: atBeijing(today, '08:00:00'),
+    createdAt: atBeijing(today, '00:00:00'),
+    updatedAt: atBeijing(today, '00:00:00'),
   });
 
   const noChange = await request.put(`${API_URL}/notes/${current.id}`, {
@@ -160,8 +160,8 @@ test('AC-33/SELF-118～SELF-121 Timeline 保留标题快照、过滤翻页无重
     title: '最初标题',
     tags: ['事件验收'],
     contentMarkdown: '需要总结的旧正文',
-    createdAt: atBeijing(today, '08:00:00'),
-    updatedAt: atBeijing(today, '08:00:00'),
+    createdAt: atBeijing(today, '00:00:00'),
+    updatedAt: atBeijing(today, '00:00:00'),
   });
   await request.put(`${API_URL}/notes/${active.id}`, { data: { title: '改名后的标题' } });
   await request.put(`${API_URL}/notes/${active.id}`, { data: { contentMarkdown: '事件限定后的最新正文' } });

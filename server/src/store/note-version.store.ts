@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import { Injectable } from '@nestjs/common';
-import { nowLocalIsoString } from '../common/time';
+import { nowLocalIsoString, toLocalIsoString } from '../common/time';
 import { getNoteDatabase } from './database';
 import type { NoteRecord } from './note.store';
 
@@ -57,6 +57,17 @@ export interface NoteCalendarActivityRecord extends NoteRecord {
 
 interface NoteTimelineRecord extends NoteVersionRecord {
   note_deleted: number;
+}
+
+function normalizeOccurredBoundary(value: string | undefined, endOfDay: boolean): string | undefined {
+  if (!value) return undefined;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return toLocalIsoString(`${value} ${endOfDay ? '23:59:59' : '00:00:00'}`);
+  }
+  if (/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}:\d{2}$/.test(value)) {
+    return toLocalIsoString(value);
+  }
+  return value;
 }
 
 @Injectable()
@@ -204,19 +215,21 @@ export class NoteVersionStore {
   } = {}): { total: number; hasMore: boolean; items: NoteTimelineItem[] } {
     const limit = Math.min(Math.max(options.limit ?? 100, 1), 500);
     const offset = Math.max(options.offset ?? 0, 0);
+    const occurredFrom = normalizeOccurredBoundary(options.occurredFrom, false);
+    const occurredBefore = normalizeOccurredBoundary(options.occurredBefore, false);
     const clauses: string[] = [];
     const filterParams: string[] = [];
     if (options.action) {
       clauses.push('note_versions.operation = ?');
       filterParams.push(options.action);
     }
-    if (options.occurredFrom) {
+    if (occurredFrom) {
       clauses.push('unixepoch(note_versions.created_at) >= unixepoch(?)');
-      filterParams.push(options.occurredFrom);
+      filterParams.push(occurredFrom);
     }
-    if (options.occurredBefore) {
+    if (occurredBefore) {
       clauses.push('unixepoch(note_versions.created_at) < unixepoch(?)');
-      filterParams.push(options.occurredBefore);
+      filterParams.push(occurredBefore);
     }
     const where = clauses.length > 0 ? `WHERE ${clauses.join(' AND ')}` : '';
     const count = this.db().prepare<unknown[], { count: number }>(`
@@ -236,11 +249,11 @@ export class NoteVersionStore {
     const records = list.all(...filterParams, limit, offset);
     let hasMore = offset + records.length < total;
 
-    if (options.occurredFrom) {
+    if (occurredFrom) {
       const olderClauses = options.action ? ['note_versions.operation = ?'] : [];
       const olderParams: string[] = options.action ? [options.action] : [];
       olderClauses.push('unixepoch(note_versions.created_at) < unixepoch(?)');
-      olderParams.push(options.occurredFrom);
+      olderParams.push(occurredFrom);
       const older = this.db().prepare<unknown[], { has_more: number }>(`
         SELECT EXISTS(
           SELECT 1 FROM note_versions
@@ -276,15 +289,17 @@ export class NoteVersionStore {
     if (actions.length === 0) return [];
 
     const limit = Math.min(Math.max(options.limit ?? 200, 1), 500);
+    const occurredFrom = normalizeOccurredBoundary(options.occurredFrom, false);
+    const occurredThrough = normalizeOccurredBoundary(options.occurredThrough, true);
     const clauses = [`note_versions.operation IN (${actions.map(() => '?').join(', ')})`];
     const params: Array<string | number> = [...actions];
-    if (options.occurredFrom) {
+    if (occurredFrom) {
       clauses.push('unixepoch(note_versions.created_at) >= unixepoch(?)');
-      params.push(options.occurredFrom);
+      params.push(occurredFrom);
     }
-    if (options.occurredThrough) {
+    if (occurredThrough) {
       clauses.push('unixepoch(note_versions.created_at) <= unixepoch(?)');
-      params.push(options.occurredThrough);
+      params.push(occurredThrough);
     }
 
     const records = this.db().prepare<unknown[], NoteTimelineRecord>(`
