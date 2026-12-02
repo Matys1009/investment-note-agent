@@ -4874,7 +4874,6 @@ function laterArchiveTime(first: string, second: string): string {
 function formatArchiveReferenceRange(startedAt: string, endedAt: string): string {
   const formatter = new Intl.DateTimeFormat('zh-CN', {
     timeZone: 'Asia/Shanghai',
-    timeZone: 'Asia/Shanghai',
     month: 'numeric',
     day: 'numeric',
     hour: '2-digit',
